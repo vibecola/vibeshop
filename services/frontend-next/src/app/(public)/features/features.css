@@ -1,0 +1,60 @@
+/* Страницы функций (/features, /features/<slug>). Поверх home.css: те же
+   секции, карточки и типографика, здесь только то, чего на главной нет. */
+
+/* Без скриншота герой в одну колонку: пустая правая половина читается как
+   недогруженная картинка. */
+.home-hero.feature-hero--text { grid-template-columns: 1fr; }
+.feature-hero--text .home-hero-lead { max-width: 760px; }
+
+.feature-title { font-size: 44px; }
+.feature-lead { color: #3c4a57; }
+
+.feature-crumbs { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #617589; }
+.feature-crumbs .msi { font-size: 16px; color: #9aa4b0; }
+.home-wrap .feature-crumbs a { color: #617589; }
+.home-wrap .feature-crumbs a:hover { color: #1d7a4f; }
+
+.feature-hero-visual { display: flex; justify-content: center; }
+.feature-hero-visual .home-phone { max-width: 260px; }
+
+.feature-steps {
+    list-style: none; margin: 44px 0 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;
+}
+.feature-step-num {
+    width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(29, 122, 79, 0.1); color: #1d7a4f; font-weight: 700; font-size: 16px;
+}
+
+.feature-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.feature-list { margin-top: 24px; }
+.feature-list .txt { font-size: 15px; line-height: 1.55; color: #3c4a57; }
+
+.feature-group + .feature-group { margin-top: 56px; }
+.feature-group-title { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: #111418; }
+
+@media (max-width: 1024px) {
+    .feature-columns { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 768px) {
+    .feature-title { font-size: 32px; }
+    .feature-steps { grid-template-columns: 1fr; margin-top: 28px; }
+}
+
+/* «Коротко»: карточка фактов для людей и ассистентов (FeatureFacts.tsx). */
+.feature-facts-wrap { margin-top: -40px; margin-bottom: 8px; position: relative; }
+.feature-facts {
+    background: #ffffff; border: 1px solid #dbe0e6; border-radius: 16px; padding: 24px 28px;
+    box-shadow: 0 8px 24px rgba(17, 20, 24, 0.05);
+}
+.feature-facts-title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #111418; }
+.feature-facts dl { margin: 0; display: grid; gap: 10px; }
+.feature-facts dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; }
+.feature-facts dt { font-size: 13px; font-weight: 700; color: #617589; text-transform: uppercase; letter-spacing: 0.04em; padding-top: 2px; }
+.feature-facts dd { margin: 0; font-size: 15px; line-height: 1.55; color: #3c4a57; }
+.home-wrap .feature-facts dd a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 768px) {
+    .feature-facts-wrap { margin-top: -24px; }
+    .feature-facts { padding: 20px; }
+    .feature-facts dl > div { grid-template-columns: 1fr; gap: 2px; }
+}

@@ -1,0 +1,525 @@
+/*
+  Стили редактора товара — перенос блоков «Category Picker» и «Field Hints &
+  Info Popovers» из services/frontend/static/css/input.css.
+
+  Отличие от оригинала одно и намеренное: там половина правил висела на id
+  (#cat-picker-viewport, #cat-search-input, #cat-suggest-panel). Компонент может
+  оказаться на странице не в единственном экземпляре, а id обязан быть один на
+  документ — поэтому здесь всё на классах. Разметку в React это ничего не
+  стоит, а правило перестаёт зависеть от того, что автор не забыл проставить id.
+
+  Файл подключается только страницами редактора (импортом из ProductEditor), а
+  не глобально: на списке товаров ни одно из этих правил не нужно.
+
+  Всё лежит в @layer components — ровно как в оригинале. Слой объявлен в
+  globals.css через `@import "tailwindcss"`, сюда он приходит уже
+  зарегистрированным. Без обёртки правила были бы вне слоёв и перебивали бы
+  любую утилиту Tailwind на том же элементе — то есть вели бы себя не так, как
+  те же самые правила в services/frontend.
+*/
+
+@layer components {
+
+/* ── Category Picker ────────────────────────────────────────── */
+
+.cat-viewport {
+  position: relative;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.cat-viewport::-webkit-scrollbar { width: 6px; }
+.cat-viewport::-webkit-scrollbar-track { background: transparent; }
+.cat-viewport::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+.cat-slide-container {
+  position: relative;
+  min-height: 180px;
+  overflow: hidden;
+  transition: height var(--duration-slow) var(--ease-in-out);
+}
+
+.cat-level {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  transition:
+    transform var(--duration-slow) var(--ease-in-out),
+    opacity var(--duration-slow) var(--ease-in-out);
+  will-change: transform, opacity;
+}
+.cat-level[data-state="left"] {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.cat-level[data-state="center"] {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+  position: relative;
+  height: 100%;
+}
+.cat-level[data-state="right"] {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cat-search-panel {
+  display: none;
+  flex-direction: column;
+  background: #ffffff;
+  position: relative;
+  z-index: 2;
+}
+.cat-search-panel.active { display: flex; }
+
+.cat-search-wrap {
+  padding: 10px 10px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cat-search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #f8fafc;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast), background var(--duration-fast);
+}
+.cat-search-input-row:focus-within {
+  border-color: #137fec;
+  box-shadow: 0 0 0 3px rgba(19, 127, 236, 0.12);
+  background: #ffffff;
+}
+.cat-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 14px;
+  font-family: inherit;
+  color: #111418;
+  outline: none;
+  box-shadow: none;
+}
+.cat-search-input:focus { box-shadow: none; border: none; outline: none; }
+.cat-search-input::placeholder { color: #94a3b8; }
+
+.cat-search-clear {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 2px;
+  border-radius: 4px;
+  transition: color var(--duration-fast);
+  background: none;
+  border: none;
+  line-height: 1;
+}
+.cat-search-clear:hover { color: #617589; }
+
+.cat-picker-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f1f5f9;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: #64748b;
+  transition: background var(--duration-fast);
+}
+.cat-picker-close:hover { background: #e2e8f0; }
+
+.cat-search-results {
+  padding: 6px 8px 8px;
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+}
+.cat-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111418;
+  background: #ffffff;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--duration-fast), color var(--duration-fast);
+  appearance: none;
+}
+.cat-search-result:hover { background: #f0f6fe; }
+.cat-search-result:hover .cat-search-result-name { color: #137fec; }
+.cat-search-result:focus-visible { outline: 2px solid #137fec; outline-offset: -2px; }
+.cat-search-result-name { font-weight: 500; color: #111418; transition: color var(--duration-fast); }
+.cat-search-result-name mark {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.cat-search-result-path { font-size: 11px; color: #617589; }
+
+.cat-search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px 20px;
+  gap: 10px;
+  color: #9ca3af;
+}
+.cat-search-empty p { font-size: 13px; text-align: center; line-height: 1.5; }
+.cat-search-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #bfdbfe;
+  background: #f0f6fe;
+  color: #137fec;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+.cat-search-suggest-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+
+.cat-suggest-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  transition:
+    transform var(--duration-slow) var(--ease-in-out),
+    opacity var(--duration-slow) var(--ease-in-out);
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  min-height: 380px;
+}
+.cat-suggest-panel.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111418;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.cat-item:hover { background: #f0f6fe; color: #137fec; }
+.cat-item.selected { background: #e8f2fd; color: #137fec; font-weight: 600; }
+.cat-item.is-parent { cursor: default; }
+.cat-item.is-parent:hover { background: #f8fafc; color: #111418; }
+.cat-item .cat-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f6f7f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--duration-fast);
+}
+.cat-item:hover:not(.is-parent) .cat-item-icon,
+.cat-item.selected .cat-item-icon { background: #dbeafe; }
+.cat-item .cat-item-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: opacity var(--duration-fast), transform var(--duration-fast);
+}
+.cat-item.is-parent .cat-item-chevron { opacity: 0.5; }
+.cat-item.is-parent:hover .cat-item-chevron { opacity: 1; transform: translateX(2px); }
+.cat-item:not(.is-parent) .cat-item-chevron { display: none; }
+.cat-item:focus-visible { outline: 2px solid #137fec; outline-offset: -2px; }
+
+.cat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.cat-list::-webkit-scrollbar { width: 6px; }
+.cat-list::-webkit-scrollbar-track { background: transparent; }
+.cat-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+.cat-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 10px 14px 4px;
+  min-height: 36px;
+}
+.cat-crumb-btn {
+  font-size: 12px;
+  font-weight: 500;
+  color: #617589;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color var(--duration-fast), background var(--duration-fast);
+}
+.cat-crumb-btn:hover { color: #137fec; background: #f0f6fe; }
+.cat-crumb-sep { color: #dbe0e6; font-size: 12px; padding: 0 1px; user-select: none; }
+.cat-crumb-current { font-size: 12px; font-weight: 600; color: #111418; padding: 2px 4px; }
+
+.cat-level-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.cat-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  color: #617589;
+  transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+  flex-shrink: 0;
+}
+.cat-back-btn:hover { background: #f0f6fe; color: #137fec; border-color: #bfdbfe; }
+.cat-level-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #617589;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cat-suggest-wrap { border-top: 1px solid #f1f5f9; }
+.cat-suggest-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #617589;
+  transition: color var(--duration-fast), background var(--duration-fast);
+  text-align: left;
+  font-family: inherit;
+}
+.cat-suggest-btn:hover { color: #137fec; background: #f8fafc; }
+
+.cat-collapsed-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+.cat-collapsed-display.cat-empty {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+.cat-collapsed-display.cat-empty:hover { background: #f0f6fe; border-color: #137fec; }
+.cat-collapsed-display.cat-selected { background: #f0f6fe; transition: background var(--duration-fast); }
+.cat-collapsed-display.cat-selected:hover { background: #dbeafe; }
+.cat-collapsed-display .change-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color var(--duration-fast);
+}
+.cat-collapsed-display.cat-selected:hover .change-hint { color: #137fec; }
+
+.cat-action-row { display: flex; gap: 8px; margin-top: 4px; }
+.cat-action-row button { flex: 1; }
+
+.cat-input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #111418;
+  outline: none;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.cat-input:focus { border-color: #137fec; box-shadow: 0 0 0 3px rgba(19, 127, 236, 0.12); }
+.cat-input::placeholder { color: #94a3b8; }
+.cat-input.invalid { border-color: #f87171; }
+
+.cat-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 16px 8px;
+  color: #9ca3af;
+  gap: 4px;
+}
+
+.cat-select-this-wrap { display: flex; justify-content: center; padding: 4px 10px; }
+.cat-select-this-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  background: #f0f6fe;
+  color: #137fec;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid #dbeafe;
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+.cat-select-this-btn:hover { background: #dbeafe; }
+
+.badge-unverified {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.cat-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.cat-delete-btn:hover { background: #fee2e2; color: #dc2626; }
+
+/* ── Подсказки полей и info-поповеры ────────────────────────── */
+
+.field-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+  margin-top: 4px;
+}
+.dark .field-hint { color: #9ca3af; }
+
+/* Сам кружок «?» и панель подсказки рисует
+   `components/cabinet/InfoPopover` своими классами: он стоит и на экране
+   проекта специалиста, а туда этот файл не подключается — правила отсюда
+   просто не доезжали. Здесь остаётся только вставка-пример: её класс ставят
+   руками внутри подсказки, и живёт она пока лишь в редакторе товара. */
+.info-example {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f0f6fe;
+  font-size: 12px;
+  color: #1e40af;
+  margin-top: 6px;
+}
+.dark .info-example { background: #1e3a5f; color: #93c5fd; }
+
+.variants-info-banner {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f0f6fe;
+  border: 1px solid #bfdbfe;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1e40af;
+  margin-bottom: 12px;
+}
+.variants-info-banner .material-symbols-outlined {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: #3b82f6;
+  margin-top: 1px;
+}
+.dark .variants-info-banner { background: #1e3a5f; border-color: #1e40af; color: #93c5fd; }
+.dark .variants-info-banner .material-symbols-outlined { color: #60a5fa; }
+.variants-info-banner details { margin-top: 6px; }
+.variants-info-banner summary {
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.variants-info-banner summary:hover { text-decoration: underline; }
+.variants-info-banner details[open] > summary { margin-bottom: 6px; }
+.variants-info-banner .info-example-list {
+  font-size: 12px;
+  margin-top: 4px;
+  padding-left: 16px;
+  list-style: decimal;
+}
+.variants-info-banner .info-example-list li { margin-bottom: 2px; }
+
+}

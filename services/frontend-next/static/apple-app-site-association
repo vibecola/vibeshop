@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["BBK7SZDBUX.com.blagoustroy.app"],
+        "components": [
+          { "/": "/c/*" },
+          { "/": "/p/*" },
+          { "/": "/i/*" },
+          { "/": "/a/*" },
+          { "/": "/e/*" },
+          { "/": "/v/*" },
+          { "/": "/s/*" }
+        ]
+      }
+    ]
+  }
+}

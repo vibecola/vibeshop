@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+    Исходник OG-баннера (static/img/og-banner.png).
+
+    Зачем файлом, а не картинкой в макете: баннер берёт логотип, шрифт и
+    заголовок с самой главной, поэтому при смене брендинга его надо
+    пересобрать, а не рисовать заново.
+
+    Пересборка: поднять фронтенд локально, открыть
+    http://127.0.0.1:8001/static/img/og-banner-source.html
+    и снять скриншот при вьюпорте ровно 1200×630 — это соотношение
+    ждёт twitter:card=summary_large_image. Сохранить в og-banner.png.
+
+        npx playwright screenshot --viewport-size=1200,630 \
+          http://127.0.0.1:8001/static/img/og-banner-source.html \
+          static/img/og-banner.png
+
+    После замены картинки бампнуть ASSET_VERSION (или задеплоить) —
+    в og:image стоит ?v=, иначе соцсети отдадут старое превью из кэша.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>OG-баннер «Благоустрой» — исходник</title>
+<link href="/static/css/pt-sans-caption.css" rel="stylesheet">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        width: 1200px; height: 630px; overflow: hidden;
+        font-family: 'PT Sans Caption', system-ui, sans-serif;
+        background: #f6f7f8; color: #111418;
+        display: flex; align-items: center;
+        position: relative;
+    }
+    /* Мягкий фирменный градиент справа, под мокапом */
+    body::after {
+        content: ""; position: absolute; right: -180px; top: -160px;
+        width: 780px; height: 950px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, rgba(29,122,79,0.16), rgba(29,122,79,0) 70%);
+    }
+    .col-text { width: 690px; padding: 0 0 0 72px; position: relative; z-index: 2; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 38px; }
+    .brand img { width: 62px; height: 62px; object-fit: contain; }
+    .brand-name { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; }
+    .brand-sub {
+        font-size: 12px; font-weight: 700; color: #617589;
+        letter-spacing: 0.22em; text-transform: uppercase; margin-top: 6px;
+    }
+    h1 {
+        font-size: 55px; line-height: 1.1; letter-spacing: -0.02em;
+        font-weight: 700; margin-bottom: 26px;
+    }
+    h1 span { color: #1d7a4f; }
+    p.lead { font-size: 21px; line-height: 1.5; color: #617589; max-width: 600px; }
+    .note {
+        display: inline-flex; align-items: center; gap: 10px;
+        margin-top: 34px; padding: 11px 22px; border-radius: 999px;
+        background: #1d7a4f; color: #fff; font-size: 17px; font-weight: 700;
+    }
+    .col-visual { flex: 1; height: 100%; position: relative; z-index: 2; }
+    /* Рамка телефона впечатана в само изображение — контейнер прозрачный */
+    .col-visual img {
+        position: absolute; right: 34px; top: 74px;
+        width: 322px; transform: rotate(-7deg);
+        filter: drop-shadow(0 26px 52px rgba(17,20,24,0.22));
+    }
+</style>
+</head>
+<body>
+    <div class="col-text">
+        <div class="brand">
+            <img src="/static/logo.png" alt="">
+            <div>
+                <div class="brand-name">Благоустрой</div>
+                <div class="brand-sub">Дизайн &amp; ремонт</div>
+            </div>
+        </div>
+        <h1>Всё для благоустройства дома <span>в одном приложении</span></h1>
+        <p class="lead">Каталог товаров магазинов вашего города, ИИ‑дизайн интерьера по фото, мастера и дизайнеры с портфолио.</p>
+        <div class="note">Бесплатно — в App Store и Google Play</div>
+    </div>
+    <div class="col-visual">
+        <img src="/static/img/index/06-main.png" alt="">
+    </div>
+</body>
+</html>

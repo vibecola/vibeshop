@@ -1,0 +1,39 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+secrets/
+*.secret
+*.key
+*.pem
+
+docker-compose.override.yml
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+*.log
+logs/
+docs/
+__pycache__/
+*.pyc
+venv/
+.env.local
+services/api-server/static/companies/logos/
+
+# Приёмник файлов импорта (raw drop-off) — загруженные прайсы не коммитим
+import_inbox/
+
+# Исходные .docx юр. документов — в репозиторий идёт извлечённый контент (app/content/legal/)
+/legal/
+# Бэкапы ссылок на медиа перед пакетной заменой (scripts/replace_second_product_image.py)
+backups/

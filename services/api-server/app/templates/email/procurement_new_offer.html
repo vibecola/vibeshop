@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
+    <title>Предложение по вашему проекту · {{ brand }}</title>
+    <style>
+        body { margin: 0; padding: 0; width: 100% !important; background-color: #eef1ea; }
+        table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        a { text-decoration: none; }
+        @media only screen and (max-width: 620px) {
+            .container { width: 100% !important; }
+            .px { padding-left: 24px !important; padding-right: 24px !important; }
+        }
+    </style>
+</head>
+
+<body style="margin:0;padding:0;background-color:#eef1ea;font-family:'PT Sans Caption',Arial,Helvetica,sans-serif;color:#21271f;">
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eef1ea;opacity:0;">
+        «{{ company_name }}» {{ action }} по проекту «{{ project_title }}»
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1ea;">
+        <tr>
+            <td align="center" style="padding:36px 16px;">
+                <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="width:600px;max-width:600px;background-color:#ffffff;border-radius:22px;overflow:hidden;">
+                    <tr>
+                        <td class="px" style="background-color:#2f8f43;padding:28px 44px;">
+                            <a href="{{ site_url }}" style="font-size:16px;font-weight:700;letter-spacing:0.14em;color:#ffffff;text-transform:uppercase;">БЛАГО<span style="color:#cdeccf;font-weight:400;">устрой</span></a>
+                            <h1 style="margin:18px 0 0 0;font-size:26px;font-weight:700;line-height:1.25;color:#ffffff;">{% if extended %}Компания дополнила предложение{% else %}Пришло предложение по проекту{% endif %}</h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="px" style="padding:28px 44px 8px 44px;">
+                            <p style="margin:0 0 14px 0;font-size:16px;line-height:1.65;color:#3c4639;">Компания <b>«{{ company_name }}»</b> {{ action }} по проекту «{{ project_title }}»{% if extended %}: в нём появились новые товары.{% else %}: товары, цены и условия.{% endif %}</p>
+                            <p style="margin:0 0 14px 0;font-size:16px;line-height:1.65;color:#3c4639;">Откройте проект, чтобы сравнить ответы компаний и выбрать подходящие: выбрать можно несколько.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="px" style="padding:12px 44px 30px 44px;">
+                            <a href="{{ url }}" style="display:block;background-color:#2f8f43;color:#ffffff;font-size:16px;font-weight:700;line-height:54px;text-align:center;border-radius:27px;">Сравнить предложения</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="px" style="padding:20px 44px;background-color:#f7faf6;border-top:1px solid #eaeee7;">
+                            <p style="margin:0;font-size:12.5px;line-height:1.6;color:#8a9686;">
+                                Кнопка не открывается? Скопируйте ссылку: <span style="color:#2f8f43;word-break:break-all;">{{ url }}</span><br />
+                                Письма о новых предложениях можно отключить в <a href="{{ settings_url }}" style="color:#2f8f43;">настройках аккаунта</a>.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+                <p style="margin:20px 0 0 0;font-size:12px;color:#a7b1a2;">{{ brand }} · Это автоматическое письмо, отвечать на него не нужно</p>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

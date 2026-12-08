@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2f7d32">
+    <meta name="color-scheme" content="only light">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Нет подключения</title>
+    <script>
+        // В установленном PWA показываем ту же заставку, что и онлайн, —
+        // чтобы при офлайн-старте не было чёрного экрана до карточки.
+        //
+        // Но только один раз за сессию: на эту страницу приходят с
+        // /pwa/start.html, который брендовый экран уже показал и пометил
+        // sessionStorage. Повторять его здесь ещё раз — те самые лишние
+        // секунды до диагностики связи, ради которых пользователь и открыл
+        // приложение.
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            document.documentElement.classList.add('pwa-standalone');
+            var ospShown = false;
+            try { ospShown = !!sessionStorage.getItem('pwa_splash_shown'); } catch (_) {}
+            if (!ospShown) document.documentElement.classList.add('osp-active');
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-accent: #f0fdf4;
+            --card: #ffffff;
+            --text: #0f2417;
+            --muted: #4b6656;
+            --primary: #16a34a;
+            --primary-dark: #128a3e;
+            --ring: rgba(22, 163, 74, 0.12);
+            --border: rgba(22, 163, 74, 0.18);
+        }
+        * { box-sizing: border-box; }
+        /* Пока заставка на экране, фон зелёный у самого корня: область под
+           home indicator красится фоном <html>, а не заставкой, и белый body
+           проступал там полосой. */
+        html.pwa-standalone.osp-active,
+        html.pwa-standalone.osp-active body { background: #2f7d32; }
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+        body {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            touch-action: none;
+            background:
+                radial-gradient(1100px 520px at 50% -10%, var(--bg-accent), transparent 70%),
+                var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card {
+            width: 100%;
+            max-width: 26rem;
+            text-align: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 24px 60px -30px rgba(22, 163, 74, 0.35);
+        }
+        .icon {
+            width: 5rem;
+            height: 5rem;
+            margin: 0 auto 1.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ring);
+            color: var(--primary);
+        }
+        .icon svg { width: 2.5rem; height: 2.5rem; }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem;
+            line-height: 1.25;
+        }
+        p {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin: 0 0 1.75rem;
+            line-height: 1.5;
+        }
+        button {
+            appearance: none;
+            border: none;
+            cursor: pointer;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.75rem 1.75rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 24px -12px rgba(22, 163, 74, 0.6);
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        button:hover { background: var(--primary-dark); }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: 0.6; cursor: default; }
+        .status {
+            margin-top: 1.25rem;
+            font-size: 0.8rem;
+            color: var(--primary-dark);
+            min-height: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        .dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: var(--primary);
+            opacity: 0.4;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .orders-link {
+            display: block;
+            margin-top: 0.75rem;
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        [hidden] { display: none !important; }
+
+        /* ---- Заставка (только в установленном PWA) ---- */
+        #offline-splash { display: none; }
+        html.pwa-standalone.osp-active #offline-splash {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: env(safe-area-inset-top);
+            /* Плоский край вместо тёмного: см. public/pwa/start.html. */
+            background-color: #2f7d32;
+            background-image: radial-gradient(78% 34% at 50% 44%, #45a449 0%, #2f7d32 100%);
+            background-repeat: no-repeat;
+        }
+        .osp-logo-wrap {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            width: 216px; height: 216px;
+        }
+        .osp-ring {
+            position: absolute; width: 100%; height: 100%;
+            border-radius: 52px; border: 2px solid rgba(255,255,255,.5);
+            animation: osp-ring 2.4s ease-out .5s infinite;
+        }
+        .osp-ring--2 { border-color: rgba(255,255,255,.4); animation-delay: 1.1s; }
+        .osp-logo {
+            position: relative; width: 188px; height: 188px;
+            border-radius: 44px; box-shadow: 0 20px 40px rgba(0,0,0,.3);
+            background: rgba(255,255,255,.06);
+            animation: osp-logo .8s cubic-bezier(.22,1,.36,1) both;
+        }
+        .osp-word {
+            margin-top: 30px; color: #fff;
+            font-size: 32px; font-weight: 800; letter-spacing: .5px;
+            animation: osp-word .6s ease .45s both;
+        }
+        .osp-dots {
+            position: absolute; bottom: calc(64px + env(safe-area-inset-bottom));
+            display: flex; gap: 9px;
+        }
+        .osp-dots span {
+            width: 8px; height: 8px; border-radius: 50%; background: #fff;
+            animation: osp-dots 1.2s ease infinite;
+        }
+        .osp-dots span:nth-child(2) { animation-delay: .2s; }
+        .osp-dots span:nth-child(3) { animation-delay: .4s; }
+        @keyframes osp-logo { 0%{opacity:0;transform:scale(.72);} 55%{opacity:1;transform:scale(1.04);} 100%{opacity:1;transform:scale(1);} }
+        @keyframes osp-ring { 0%{opacity:.55;transform:scale(.9);} 70%{opacity:0;transform:scale(1.5);} 100%{opacity:0;transform:scale(1.5);} }
+        @keyframes osp-word { 0%{opacity:0;transform:translateY(14px);} 100%{opacity:1;transform:translateY(0);} }
+        @keyframes osp-dots { 0%,20%{opacity:.25;} 50%{opacity:1;} 80%,100%{opacity:.25;} }
+    </style>
+</head>
+<body>
+    <div id="offline-splash" aria-hidden="true">
+        <div class="osp-logo-wrap">
+            <span class="osp-ring"></span>
+            <span class="osp-ring osp-ring--2"></span>
+            <img class="osp-logo" src="/pwa/splash-logo.png" alt="Благоустрой" decoding="async">
+        </div>
+        <div class="osp-word">Благоустрой</div>
+        <div class="osp-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="card">
+        <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 1l22 22"></path>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+        </div>
+        <h1 id="title">Нет подключения</h1>
+        <p id="message">Проверяем, что происходит со связью.</p>
+        <button type="button" id="retry" onclick="checkNow()">Обновить</button>
+        <a id="orders" class="orders-link" href="/orders" hidden>Открыть заказы</a>
+        <div class="status" id="status"><span class="dot"></span><span id="statusText">Проверяем соединение…</span></div>
+    </div>
+
+    <script>
+        // Снятие заставки: короткий брендовый экран из кеша, затем карточка
+        // диагностики связи.
+        //
+        // Заставка, фон корня и карточка меняются одним кадром. Прежний фейд
+        // по opacity держал 0.45 c состояния, в котором сквозь заставку виден
+        // белый документ — в safe area это читалось белой полосой снизу.
+        (function () {
+            var root = document.documentElement;
+            var sp = document.getElementById('offline-splash');
+            if (!sp) return;
+            if (!root.classList.contains('osp-active')) {
+                sp.remove();
+                return;
+            }
+            try { sessionStorage.setItem('pwa_splash_shown', '1'); } catch (_) {}
+            setTimeout(function () {
+                root.classList.remove('osp-active');
+                sp.remove();
+            }, 900);
+        })();
+    </script>
+    <script>
+        // =====================================================================
+        // Диагностика связи на офлайн-странице.
+        //
+        // Цель: отличить три ситуации и подобрать корректный текст, а также
+        // автоматически перезагрузить страницу, как только наш сервер снова
+        // отвечает (событие 'online' для этого ненадёжно — оно отражает лишь
+        // состояние сетевого интерфейса, а не реальную доступность сервера).
+        //
+        // Мы только пассивно проверяем «ответил / не ответил» по общедоступным
+        // ресурсам. Никакой обход блокировок здесь не выполняется.
+        // =====================================================================
+
+        // Наш origin: если он снова доступен, пользователь может продолжать работу.
+        var OUR_ORIGIN = location.origin + '/manifest.webmanifest';
+        // Глобальные ресурсы: «есть ли внешний интернет вообще». Берём несколько
+        // из разных инфраструктур — «интернет есть», если ответил хоть один.
+        var GLOBAL_PROBES = [
+            'https://www.gstatic.com/generate_204',
+            'https://detectportal.firefox.com/success.txt',
+            'https://www.msftconnecttest.com/connecttest.txt'
+        ];
+        // Крупный отечественный ресурс: «жив ли рф-сегмент», если глобальный недоступен.
+        var RU_PROBE = 'https://ya.ru/favicon.ico';
+
+        var PROBE_TIMEOUT = 4000;   // мс на одну проверку
+        var POLL_INTERVAL = 5000;   // мс между циклами проверки
+        var checking = false;
+
+        // Пробуем достучаться до url. Резолвится в true, если пришёл любой ответ
+        // (для no-cors это «непрозрачный» ответ), в false — по ошибке/таймауту.
+        function probe(url) {
+            var ctrl = new AbortController();
+            var timer = setTimeout(function () { ctrl.abort(); }, PROBE_TIMEOUT);
+            return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now(), {
+                mode: 'no-cors',
+                cache: 'no-store',
+                signal: ctrl.signal
+            }).then(function () {
+                clearTimeout(timer);
+                return true;
+            }).catch(function () {
+                clearTimeout(timer);
+                return false;
+            });
+        }
+
+        // Доступен ли хотя бы один из url.
+        function anyProbe(urls) {
+            return Promise.all(urls.map(probe)).then(function (res) {
+                return res.some(Boolean);
+            });
+        }
+
+        var STATES = {
+            offline: {
+                title: 'Нет подключения к интернету',
+                message: 'Проверьте Wi-Fi или мобильную сеть. Как только связь появится, страница обновится сама.'
+            },
+            server: {
+                title: 'Сервер временно недоступен',
+                message: 'Интернет у вас работает, но наш сервер сейчас не отвечает. Мы уже восстанавливаем доступ, страница обновится автоматически.'
+            },
+            restricted: {
+                title: 'Доступ временно ограничен',
+                message: 'Похоже, в вашем регионе действуют ограничения сети. Часть ресурсов остаётся доступной. Попробуйте зайти позже, страница обновится сама.'
+            }
+        };
+
+        function render(state) {
+            var s = STATES[state] || STATES.offline;
+            document.getElementById('title').textContent = s.title;
+            document.getElementById('message').textContent = s.message;
+        }
+
+        function setStatus(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+
+        // Сюда попадают двумя путями. Service worker подставляет эту страницу
+        // вместо упавшей навигации, и адрес остаётся тем, куда шли: reload
+        // повторяет переход. Заставка /pwa/start.html уводит сюда по адресу
+        // самой страницы, и reload загрузил бы её же: на медленном первом
+        // ответе приложение крутилось в этой петле вечно. Отсюда путь тот же,
+        // что у заставки при живом origin.
+        function recovered() {
+            setStatus('Соединение восстановлено, обновляем…');
+            setTimeout(function () {
+                if (location.pathname === '/pwa/offline.html') {
+                    location.replace('/pwa/launch');
+                } else {
+                    location.reload();
+                }
+            }, 600);
+        }
+
+        function runCheck() {
+            if (checking) return Promise.resolve();
+            checking = true;
+            document.getElementById('retry').disabled = true;
+            setStatus('Проверяем соединение…');
+
+            return probe(OUR_ORIGIN).then(function (ourOk) {
+                if (ourOk) { recovered(); return; }
+                // Наш сервер недоступен — уточняем причину.
+                return Promise.all([anyProbe(GLOBAL_PROBES), probe(RU_PROBE)]).then(function (res) {
+                    var globalOk = res[0];
+                    var ruOk = res[1];
+                    if (globalOk) {
+                        render('server');        // интернет есть, лежит наш сервер
+                    } else if (ruOk) {
+                        render('restricted');    // глобальный недоступен, рф-сегмент жив
+                    } else {
+                        render('offline');       // ничего не отвечает
+                    }
+                    setStatus('Повторная проверка через несколько секунд…');
+                });
+            }).catch(function () {
+                render('offline');
+            }).then(function () {
+                checking = false;
+                document.getElementById('retry').disabled = false;
+            });
+        }
+
+        // Ручная кнопка «Обновить».
+        function checkNow() { runCheck(); }
+
+        // Активный опрос вместо ненадёжного события 'online'.
+        runCheck();
+        setInterval(runCheck, POLL_INTERVAL);
+
+        // Если браузер сам сообщил о возврате сети — проверяем сразу, не ждём таймер.
+        window.addEventListener('online', runCheck);
+    </script>
+    <script src="/pwa/orders-link.js"></script>
+</body>
+</html>

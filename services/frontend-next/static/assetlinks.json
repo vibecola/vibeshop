@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.blagoustroy.app",
+      "sha256_cert_fingerprints": [
+        "3E:AB:C7:A5:B7:0E:F1:BC:07:37:56:70:C3:7C:B5:8D:FC:BA:25:62:C7:41:BD:89:8B:16:94:B1:13:17:6A:8C"
+      ]
+    }
+  }
+]

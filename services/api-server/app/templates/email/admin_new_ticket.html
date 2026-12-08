@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
+    <title>Новый тикет №{{ ticket.id }} · {{ brand }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100% !important;
+            background-color: #eef1ea;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table {
+            border-collapse: collapse;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+
+        img {
+            border: 0;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        @media only screen and (max-width: 620px) {
+            .container {
+                width: 100% !important;
+            }
+
+            .px {
+                padding-left: 24px !important;
+                padding-right: 24px !important;
+            }
+
+            .hero-px {
+                padding-left: 28px !important;
+                padding-right: 28px !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    style="margin:0;padding:0;background-color:#eef1ea;font-family:'PT Sans Caption',Arial,Helvetica,sans-serif;color:#21271f;">
+    {% set kind_labels = {
+        'company': 'Компания',
+        'expert': 'Эксперт',
+        'master': 'Мастер',
+        'admin': 'Администратор',
+        'user': 'Пользователь',
+    } %}
+    {% set kind_label = kind_labels.get(author_kind, 'Пользователь') %}
+    <!-- Preheader -->
+    <div
+        style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eef1ea;opacity:0;">
+        {{ kind_label }} {{ author_name }} · «{{ ticket.title }}»
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1ea;">
+        <tr>
+            <td align="center" style="padding:36px 16px;">
+
+                <!-- Main card -->
+                <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="width:600px;max-width:600px;background-color:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(31,57,28,0.14);">
+
+                    <!-- HERO -->
+                    <tr>
+                        <td style="background-color:#2f8f43;background-image:linear-gradient(150deg,#37a14d 0%,#256e34 100%);padding:0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <!-- Brand row -->
+                                <tr>
+                                    <td class="hero-px" style="padding:26px 44px 0 44px;">
+                                        <a href="{{ site_url }}" style="text-decoration:none;">
+                                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td valign="middle"
+                                                        style="width:44px;height:44px;background-color:#ffffff;border-radius:50%;text-align:center;">
+                                                        <img src="{{ site_url }}/static/logo.png" alt="" width="28" height="28"
+                                                            style="display:inline-block;width:28px;height:28px;vertical-align:middle;" />
+                                                    </td>
+                                                    <td style="width:12px;">&nbsp;</td>
+                                                    <td valign="middle">
+                                                        <span
+                                                            style="font-family:'PT Sans Caption',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:0.14em;color:#ffffff;text-transform:uppercase;">БЛАГО<span
+                                                                style="color:#cdeccf;font-weight:400;">устрой</span></span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Title -->
+                                <tr>
+                                    <td class="hero-px" style="padding:22px 44px 30px 44px;">
+                                        <span
+                                            style="display:inline-block;padding:6px 14px;background-color:rgba(255,255,255,0.16);border-radius:999px;font-family:'PT Sans Caption',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.12em;color:#ffffff;text-transform:uppercase;">Тикет
+                                            №{{ ticket.id }}</span>
+                                        <h1
+                                            style="margin:16px 0 0 0;font-family:'PT Sans Caption',Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;color:#ffffff;">
+                                            {{ ticket.title }}</h1>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- AUTHOR + META -->
+                    <tr>
+                        <td class="px" style="padding:26px 48px 0 48px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td valign="middle">
+                                        <span
+                                            style="display:inline-block;padding:5px 13px;background-color:#f3f9f4;border:1px solid #cfe6d3;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#256e34;font-family:'PT Sans Caption',Arial,sans-serif;">{{ kind_label }}</span>
+                                        <span
+                                            style="margin-left:8px;font-size:16px;font-weight:700;line-height:1.4;color:#21271f;font-family:'PT Sans Caption',Arial,sans-serif;">{{ author_name }}</span>
+                                    </td>
+                                    <td valign="middle" align="right" style="white-space:nowrap;">
+                                        <span
+                                            style="font-size:13px;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">{{ ticket.created_at|moscow_datetime }}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- CTA -->
+                    <tr>
+                        <td class="px" align="center" style="padding:30px 48px 8px 48px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td align="center"
+                                        style="background-color:#2f8f43;background-image:linear-gradient(150deg,#37a14d 0%,#256e34 100%);border-radius:12px;">
+                                        <a href="{{ ticket_url }}"
+                                            style="display:inline-block;padding:15px 38px;font-family:'PT Sans Caption',Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Ответить
+                                            в поддержке</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Next step -->
+                    <tr>
+                        <td class="px" align="center" style="padding:14px 48px 26px 48px;">
+                            <p
+                                style="margin:0;font-size:13px;line-height:1.5;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Тикет пока никто не взял в работу — {{ author_name }} ждёт ответа.</p>
+                        </td>
+                    </tr>
+
+                    <!-- Reassurance band -->
+                    <tr>
+                        <td class="px"
+                            style="padding:22px 48px 26px 48px;background-color:#f7faf6;border-top:1px solid #eaeee7;">
+                            <p
+                                style="margin:0;font-size:12.5px;line-height:1.6;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Письмо отправлено команде поддержки автоматически при создании нового тикета.</p>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Footer -->
+                <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="width:600px;max-width:600px;">
+                    <tr>
+                        <td align="center" style="padding:22px 24px 4px 24px;">
+                            <p
+                                style="margin:0 0 4px 0;font-size:13px;line-height:1.6;font-weight:700;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;letter-spacing:0.04em;">
+                                {{ brand }}</p>
+                            <p
+                                style="margin:0;font-size:12px;line-height:1.6;color:#a7b1a2;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                © 2026 · Это автоматическое письмо, отвечать на него не нужно</p>
+                        </td>
+                    </tr>
+                </table>
+
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

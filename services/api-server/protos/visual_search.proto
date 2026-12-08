@@ -1,0 +1,16 @@
+syntax = "proto3";
+package visualsearch;
+
+service VisualSearch {
+  // Картинка (bytes) -> L2-нормированный вектор DINOv3 (384 float).
+  rpc EmbedImage (EmbedImageRequest) returns (EmbedImageResponse);
+}
+
+message EmbedImageRequest {
+  bytes image = 1;          // сырые байты JPEG/PNG/WEBP
+}
+
+message EmbedImageResponse {
+  repeated float embedding = 1;   // 384 значения, ||v||=1
+  string model = 2;               // идентификатор модели (provenance)
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Проверка вибрации</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 16px/1.45 system-ui, sans-serif;
+        background: #fff;
+        color: #111;
+      }
+      h1 { font-size: 20px; margin: 0 0 12px; }
+      h2 {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7280;
+        margin: 22px 0 8px;
+      }
+      dl { margin: 0 0 20px; padding: 12px; background: #f3f4f6; border-radius: 10px; }
+      dt { font-size: 13px; color: #6b7280; }
+      dd { margin: 0 0 10px; font-weight: 700; word-break: break-word; }
+      dd:last-child { margin-bottom: 0; }
+      .bad { color: #b91c1c; }
+      .good { color: #15803d; }
+      button {
+        display: block;
+        width: 100%;
+        margin: 0 0 8px;
+        padding: 16px;
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+      }
+      button:active { background: #eef2ff; }
+      #log {
+        margin-top: 16px;
+        padding: 12px;
+        background: #111;
+        color: #d1fae5;
+        border-radius: 10px;
+        font: 13px/1.5 ui-monospace, monospace;
+        white-space: pre-wrap;
+        min-height: 60px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Проверка вибрации</h1>
+
+    <dl id="facts"></dl>
+
+    <p style="margin: 0 0 8px; font-size: 14px; color: #6b7280">
+      Внутри группы сравнивайте кандидатов между собой, а не с тишиной: важно,
+      различаете ли вы их вслепую и какой из них означает то, что написано в
+      заголовке группы.
+    </p>
+    <div id="buttons"></div>
+
+    <div id="log">Ответ vibrate() появится здесь.</div>
+
+    <script>
+      var hasApi = typeof navigator.vibrate === "function";
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function row(term, value, ok) {
+        return (
+          "<dt>" +
+          term +
+          "</dt><dd class='" +
+          (ok === undefined ? "" : ok ? "good" : "bad") +
+          "'>" +
+          value +
+          "</dd>"
+        );
+      }
+
+      document.getElementById("facts").innerHTML =
+        row("navigator.vibrate", hasApi ? "есть" : "НЕТ — вибрации не будет ничем", hasApi) +
+        row(
+          "prefers-reduced-motion",
+          reduce
+            ? "reduce — сайт вибрацию ГЛУШИТ (и наш код, и капча)"
+            : "no-preference — гейт открыт",
+          !reduce
+        ) +
+        row("secure context (https)", window.isSecureContext ? "да" : "нет") +
+        row("браузер", navigator.userAgent);
+
+      var TESTS = [
+        ["group", "Шкала целиком — ровно то, что стоит в lib/haptics.ts"],
+        ["tick 40 — поставил на место", 40],
+        ["grab 80 — взял, дальше едет за пальцем", 80],
+        ["warn [90,60,90] — стоп, нужно решение", [90, 60, 90]],
+        ["fail [40,40,40] — не вышло", [40, 40, 40]],
+        ["done [10,50,20,30,40] — получилось", [10, 50, 20, 30, 40]],
+
+        ["group", "Проверка на спутывание: соседи по шкале подряд"],
+        ["grab 80", 80],
+        ["warn [90,60,90]", [90, 60, 90]],
+        ["fail [40,40,40]", [40, 40, 40]],
+
+        ["group", "Отвергнутые кандидаты в warn, для сравнения"],
+        ["120 мс — одиночный, читается как гудок", 120],
+        ["[50,30,50] — пауза коротка, удары сливаются", [50, 30, 50]],
+        ["[90,90,90] — запасной warn, если 60 мс мало", [90, 90, 90]],
+
+        ["group", "Контроль: это НЕ должно ощущаться"],
+        ["[10,40,10] — ошибка капчи", [10, 40, 10]],
+        ["20 мс — прежний grab", 20],
+
+        ["group", "Лестница порога, если надо перепроверить"],
+        ["35 мс", 35],
+        ["[300,150,300] — заведомо грубо", [300, 150, 300]],
+      ];
+
+      var log = document.getElementById("log");
+      var box = document.getElementById("buttons");
+
+      TESTS.forEach(function (test) {
+        if (test[0] === "group") {
+          var head = document.createElement("h2");
+          head.textContent = test[1];
+          box.appendChild(head);
+          return;
+        }
+        var button = document.createElement("button");
+        button.textContent = test[0];
+        button.addEventListener("click", function () {
+          var answer;
+          try {
+            answer = navigator.vibrate(test[1]);
+          } catch (error) {
+            answer = "исключение: " + error;
+          }
+          log.textContent =
+            test[0] +
+            "\nvibrate(" +
+            JSON.stringify(test[1]) +
+            ") вернул: " +
+            answer +
+            "\n(true = браузер принял вызов; ощущается ли — вопрос к мотору)";
+        });
+        box.appendChild(button);
+      });
+    </script>
+  </body>
+</html>

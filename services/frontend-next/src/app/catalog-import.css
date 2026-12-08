@@ -1,0 +1,44 @@
+/*
+  Анимации и полоса прокрутки экрана импорта каталога — перенос блока <style>
+  из services/frontend/templates/admin/db_load.html.
+
+  Здесь только то, что Tailwind не выражает утилитами: кадры полосы
+  неопределённого прогресса и тонкий скроллбар. Всё остальное оформление
+  осталось утилитами в разметке, как в оригинале.
+
+  Файл подключается импортом из клиента страницы, а не глобально: на остальных
+  экранах ни одно из этих правил не нужно. @layer components — по той же
+  причине, что и в product-editor.css: вне слоёв эти правила перебивали бы любую
+  утилиту Tailwind на том же элементе.
+*/
+
+@layer components {
+
+@keyframes ci-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Полоса неопределённого прогресса: сервер не прислал процент, но работа идёт. */
+.progress-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(19, 127, 236, 0.15) 0%,
+    rgba(19, 127, 236, 0.55) 50%,
+    rgba(19, 127, 236, 0.15) 100%
+  );
+  background-size: 200% 100%;
+  animation: ci-shimmer 1.8s linear infinite;
+}
+
+/*
+  Подложки и выезда модалки здесь больше нет: мастер загрузки переехал на общий
+  `components/cabinet/BottomSheet`, и физика окна теперь одна на весь кабинет.
+  Кадры пульсации и всплытия уехали вместе с ними — их держала та же модалка.
+*/
+
+.custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #dbe0e6; border-radius: 8px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+
+}

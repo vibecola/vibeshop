@@ -1,0 +1,69 @@
+[project]
+name = "api-server"
+version = "0.1.0"
+description = "Main service"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiosmtplib>=3.0.0",
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.31.0",
+    "fastapi[standard]>=0.162.0",
+    "jinja2>=3.1.0",
+    "grpcio>=1.68.0",
+    "httpx>=0.28.1",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.2.0",
+    "protobuf>=5.0.0",
+    "pydantic-settings>=2.12.0",
+    # Экстра crypto (тянет cryptography) — ради ES256: им подписывается JWT к
+    # App Store Connect API. Голый pyjwt умеет только HMAC-алгоритмы и на
+    # algorithm="ES256" бросает NotImplementedError.
+    "pyjwt[crypto]>=2.15.0",
+    "redis[hiredis]>=5.0.0",
+    "slowapi>=0.1.9",
+    "transliterate>=1.10.2",
+    "typesense>=2.0.0",
+    "sentry-sdk[fastapi]>=2.0.0",
+    "prometheus-fastapi-instrumentator>=8.1.0",
+    "aioboto3>=15.5.0",
+    "tzdata>=2026.3",
+    "pywebpush>=2.5.0",
+    # Отправка web push идёт через свою сессию с промежуточным слоем
+    # (clients/webpush.py), а он появился в aiohttp 3.12.
+    "aiohttp>=3.14.5",
+    "openpyxl>=3.1.5",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.68.0",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
+    "pytest-timeout>=2.4.0",
+    "respx>=0.23.1",
+    "ruff>=0.4.0",
+]
+
+[tool.ruff]
+# 120, а не 100. На 100 линтер давал 98 замечаний на одном релизном PR, из них
+# 89 — строки в диапазоне 101–120: обычный код, который при переносе становится
+# только хуже читаемым. Оставшиеся за 120 — действительно длинные (до 210) и
+# ловятся по-прежнему.
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]
+# Ре-экспорты в __init__.py — не мёртвый код, а публичный интерфейс пакета:
+# `from app.models import CompanyResponse` работает именно за счёт них. Ruff
+# видит только «имя импортировано и не использовано» и даёт ~160 ложных F401
+# по дереву, из них 143 в одном app/models/__init__.py. Гейт линтит изменённые
+# файлы целиком, поэтому одна добавленная строка в барреле роняла сборку на
+# полутора сотнях замечаний, ни одно из которых не про новый код.
+# Альтернатива — __all__ на 143 имени или noqa на каждом блоке; и то и другое
+# дублирует список импортов, который и так уже есть в файле.
+"**/__init__.py" = ["F401"]

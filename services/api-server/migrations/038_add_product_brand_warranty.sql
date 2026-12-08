@@ -1,0 +1,3 @@
+ALTER TABLE mydb.products
+    ADD COLUMN IF NOT EXISTS brand VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS warranty_months SMALLINT;

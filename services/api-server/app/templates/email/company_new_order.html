@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light only" />
+    <title>Новый заказ {{ order_number }} · {{ brand }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100% !important;
+            background-color: #eef1ea;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table {
+            border-collapse: collapse;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+
+        img {
+            border: 0;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        @media only screen and (max-width: 620px) {
+            .container {
+                width: 100% !important;
+            }
+
+            .px {
+                padding-left: 24px !important;
+                padding-right: 24px !important;
+            }
+
+            .hero-px {
+                padding-left: 28px !important;
+                padding-right: 28px !important;
+            }
+
+            .total {
+                font-size: 30px !important;
+            }
+
+            .item-name {
+                font-size: 14px !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    style="margin:0;padding:0;background-color:#eef1ea;font-family:'PT Sans Caption',Arial,Helvetica,sans-serif;color:#21271f;">
+    <!-- Preheader -->
+    <div
+        style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eef1ea;opacity:0;">
+        {{ order.customer_name or 'Покупатель' }} · {{ items_count }}&nbsp;поз. на {{ order.total_amount|money }}. Заказ ждёт звонка.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1ea;">
+        <tr>
+            <td align="center" style="padding:36px 16px;">
+
+                <!-- Main card -->
+                <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="width:600px;max-width:600px;background-color:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(31,57,28,0.14);">
+
+                    <!-- HERO -->
+                    <tr>
+                        <td style="background-color:#2f8f43;background-image:linear-gradient(150deg,#37a14d 0%,#256e34 100%);padding:0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <!-- Brand row -->
+                                <tr>
+                                    <td class="hero-px" style="padding:26px 44px 0 44px;">
+                                        <a href="{{ site_url }}" style="text-decoration:none;">
+                                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td valign="middle"
+                                                        style="width:44px;height:44px;background-color:#ffffff;border-radius:50%;text-align:center;">
+                                                        <img src="{{ site_url }}/static/logo.png" alt="" width="28" height="28"
+                                                            style="display:inline-block;width:28px;height:28px;vertical-align:middle;" />
+                                                    </td>
+                                                    <td style="width:12px;">&nbsp;</td>
+                                                    <td valign="middle">
+                                                        <span
+                                                            style="font-family:'PT Sans Caption',Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:0.14em;color:#ffffff;text-transform:uppercase;">БЛАГО<span
+                                                                style="color:#cdeccf;font-weight:400;">устрой</span></span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Title -->
+                                <tr>
+                                    <td class="hero-px" style="padding:24px 44px 32px 44px;">
+                                        <span
+                                            style="display:inline-block;padding:6px 14px;background-color:rgba(255,255,255,0.16);border-radius:999px;font-family:'PT Sans Caption',Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.12em;color:#ffffff;text-transform:uppercase;">Заказ
+                                            {{ order_number }}</span>
+                                        <h1
+                                            style="margin:16px 0 0 0;font-family:'PT Sans Caption',Arial,sans-serif;font-size:30px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;color:#ffffff;">
+                                            Новый заказ</h1>
+                                        <p
+                                            style="margin:8px 0 0 0;font-size:15px;line-height:1.55;color:#d6efd9;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            {{ order.created_at|moscow_datetime }} · {{ type_label }} · {{ items_count }}&nbsp;поз.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- CUSTOMER -->
+                    <tr>
+                        <td class="px" style="padding:28px 48px 0 48px;">
+                            <p
+                                style="margin:0 0 12px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Покупатель</p>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                                style="background-color:#f3f9f4;border:1.5px solid #cfe6d3;border-radius:14px;">
+                                <tr>
+                                    <td style="padding:18px 22px;">
+                                        <p
+                                            style="margin:0;font-size:17px;font-weight:700;line-height:1.4;color:#21271f;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            {{ order.customer_name or 'Имя не указано' }}</p>
+                                        <p
+                                            style="margin:6px 0 0 0;font-size:14px;line-height:1.5;color:#5c6858;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            Телефон покупателя открывается в кабинете</p>
+                                        {% if order.delivery_address %}
+                                        <p
+                                            style="margin:12px 0 0 0;font-size:14px;line-height:1.55;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            <b style="color:#5c6858;">Доставка:</b> {{ order.delivery_address }}</p>
+                                        {% endif %}
+                                        {% if order.delivery_date %}
+                                        <p
+                                            style="margin:6px 0 0 0;font-size:14px;line-height:1.55;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            <b style="color:#5c6858;">Желаемая дата:</b> {{ order.delivery_date|ru_date }}</p>
+                                        {% endif %}
+                                        {% if order.customer_comment %}
+                                        <p
+                                            style="margin:12px 0 0 0;padding:10px 14px;background-color:#ffffff;border-radius:10px;font-size:14px;line-height:1.55;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            <b style="color:#5c6858;">Комментарий:</b> {{ order.customer_comment }}</p>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ITEMS -->
+                    <tr>
+                        <td class="px" style="padding:26px 48px 0 48px;">
+                            <p
+                                style="margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Состав заказа</p>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                {% for item in items %}
+                                <tr>
+                                    <td style="padding:14px 0;border-bottom:1px solid #eaeee7;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td valign="top" style="padding-right:12px;">
+                                                    <p class="item-name"
+                                                        style="margin:0;font-size:15px;font-weight:700;line-height:1.4;color:#21271f;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                                        {{ item.name or 'Товар' }}</p>
+                                                    <p
+                                                        style="margin:4px 0 0 0;font-size:13px;line-height:1.45;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                                        {{ item.quantity|qty }}&nbsp;{{ item.unit or 'шт' }} × {% if item.price_before_promo %}<span style="text-decoration:line-through;">{{ item.price_before_promo|money }}</span> {% endif %}{{ item.unit_price|money }}{% if item.sku %} · арт. {{ item.sku }}{% endif %}</p>
+                                                </td>
+                                                <td valign="top" align="right" style="white-space:nowrap;">
+                                                    <p
+                                                        style="margin:0;font-size:16px;font-weight:700;line-height:1.4;color:#256e34;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                                        {{ item.line_total|money }}</p>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if promo_line %}
+                                <tr>
+                                    <td style="padding:14px 0 0 0;">
+                                        <p class="promo"
+                                            style="margin:0;font-size:14px;font-weight:700;color:#256e34;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                            {{ promo_line }}</p>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                <!-- Total -->
+                                <tr>
+                                    <td style="padding:18px 0 0 0;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td valign="middle">
+                                                    <p
+                                                        style="margin:0;font-size:15px;font-weight:700;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                                        Итого</p>
+                                                </td>
+                                                <td valign="middle" align="right" style="white-space:nowrap;">
+                                                    <p class="total"
+                                                        style="margin:0;font-size:32px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;color:#256e34;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                                        {{ order.total_amount|money }}</p>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- CTA -->
+                    <tr>
+                        <td class="px" align="center" style="padding:28px 48px 8px 48px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td align="center"
+                                        style="background-color:#2f8f43;background-image:linear-gradient(150deg,#37a14d 0%,#256e34 100%);border-radius:12px;">
+                                        <a href="{{ orders_url }}"
+                                            style="display:inline-block;padding:15px 38px;font-family:'PT Sans Caption',Arial,sans-serif;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Открыть
+                                            заказ в кабинете</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Next step -->
+                    <tr>
+                        <td class="px" align="center" style="padding:14px 48px 26px 48px;">
+                            <p
+                                style="margin:0;font-size:13px;line-height:1.5;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Заказ ждёт звонка менеджера. Откройте его в кабинете, чтобы увидеть телефон покупателя и подтвердить состав и сроки</p>
+                        </td>
+                    </tr>
+
+                    <!-- Reassurance band -->
+                    <tr>
+                        <td class="px"
+                            style="padding:22px 48px 26px 48px;background-color:#f7faf6;border-top:1px solid #eaeee7;">
+                            <p
+                                style="margin:0;font-size:12.5px;line-height:1.6;color:#8a9686;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                Письмо отправлено компании «{{ order.company_name }}», потому что заказ оформлен на её
+                                товары. Суммы и состав указаны на момент оформления. Актуальное состояние заказа всегда
+                                в кабинете. Письма о новых заказах можно отключить в <a href="{{ settings_url }}"
+                                    style="color:#256e34;font-weight:700;text-decoration:underline;">настройках аккаунта</a>,
+                                в блоке «Уведомления на почту». Заказы продолжат приходить в раздел «Заказы».</p>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Footer -->
+                <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0"
+                    style="width:600px;max-width:600px;">
+                    <tr>
+                        <td align="center" style="padding:22px 24px 4px 24px;">
+                            <p
+                                style="margin:0 0 4px 0;font-size:13px;line-height:1.6;font-weight:700;color:#3c4639;font-family:'PT Sans Caption',Arial,sans-serif;letter-spacing:0.04em;">
+                                {{ brand }}</p>
+                            <p
+                                style="margin:0;font-size:12px;line-height:1.6;color:#a7b1a2;font-family:'PT Sans Caption',Arial,sans-serif;">
+                                © 2026 · Это автоматическое письмо, отвечать на него не нужно</p>
+                        </td>
+                    </tr>
+                </table>
+
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

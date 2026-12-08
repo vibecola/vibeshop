@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2f7d32">
+    <meta name="color-scheme" content="only light">
+    <title>Нужна сеть</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+            background: radial-gradient(1100px 520px at 50% -10%, #f0fdf4, transparent 70%), #ffffff;
+            color: #0f2417;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .card {
+            width: 100%;
+            max-width: 26rem;
+            text-align: center;
+            border: 1px solid rgba(22, 163, 74, 0.18);
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+            background: #fff;
+        }
+        h1 { font-size: 1.35rem; margin: 0 0 0.5rem; line-height: 1.3; }
+        p { font-size: 0.95rem; color: #4b6656; margin: 0 0 1.75rem; line-height: 1.5; }
+        .actions { display: flex; flex-direction: column; gap: 0.75rem; }
+        .primary, .secondary {
+            appearance: none;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .primary { border: none; background: #16a34a; color: #fff; }
+        .secondary { border: 1px solid rgba(22, 163, 74, 0.3); background: #fff; color: #128a3e; }
+        [hidden] { display: none !important; }
+        /* Строка дозора: та же, что на карточке «нет подключения». */
+        .status {
+            margin-top: 1.25rem;
+            font-size: 0.8rem;
+            color: #128a3e;
+            min-height: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        .dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 9999px;
+            background: #16a34a;
+            opacity: 0.4;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .dot { animation: none; opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Этот раздел работает только с сетью</h1>
+        <p>Заказы сохранены на телефоне и открываются без сети.</p>
+        <div class="actions">
+            <a id="orders" class="primary" href="/orders" hidden>Открыть заказы</a>
+            <button type="button" class="secondary" onclick="location.reload()">Обновить</button>
+        </div>
+        <div class="status"><span class="dot"></span><span id="statusText">Проверяем связь…</span></div>
+    </div>
+    <script>
+        // =====================================================================
+        // Дозор связи на странице «нужна сеть».
+        //
+        // Сюда воркер подставляет эту страницу вместо навигации в раздел,
+        // которому нужен сервер. Без дозора выйти отсюда можно было только
+        // кнопкой «Обновить»: человек стоял перед карточкой и сам угадывал,
+        // когда сеть вернулась. Теперь спрашиваем сами, и первый же ответ
+        // открывает тот раздел, куда шли.
+        //
+        // Спрашивается api-server (`/api/health`), а не документ фронта:
+        // раздел живёт его ответами, и живой nginx поверх лежащего бэкенда
+        // означал бы перезагрузку в страницу ошибки. Имена и числа повторяют
+        // src/lib/offline-pages.ts: статичному HTML импортировать нечем, и
+        // совпадение сторожит npm run test:offline.
+        // =====================================================================
+        (function () {
+            var PROBE_URL = '/api/health';
+            var PROBE_TIMEOUT = 4000;   // мс на одну пробу
+            var POLL_INTERVAL = 5000;   // мс между пробами
+            var SELF_URL = '/pwa/need-network.html';
+            var statusText = document.getElementById('statusText');
+            var checking = false;
+
+            function probe() {
+                if (checking) return;
+                // Интерфейс лёг: ответа заведомо не будет, разбудит 'online'.
+                if (navigator.onLine === false) return;
+                checking = true;
+                var ctrl = new AbortController();
+                var timer = setTimeout(function () { ctrl.abort(); }, PROBE_TIMEOUT);
+                fetch(PROBE_URL + '?t=' + Date.now(), {
+                    cache: 'no-store',
+                    credentials: 'omit',
+                    signal: ctrl.signal
+                }).then(function (response) {
+                    clearTimeout(timer);
+                    checking = false;
+                    // 5xx — это nginx поверх лежащего бэкенда, а не связь.
+                    if (response.ok) recovered();
+                }).catch(function () {
+                    clearTimeout(timer);
+                    checking = false;
+                });
+            }
+
+            // Адрес остался тем, куда шли: воркер подставил эту страницу вместо
+            // ответа, и reload повторяет тот же переход. А вот если сюда пришли
+            // по адресу самой страницы, reload загрузил бы её же: оттуда путь
+            // тот же, что у заставки при живом origin.
+            function recovered() {
+                statusText.textContent = 'Связь восстановлена, открываем…';
+                setTimeout(function () {
+                    if (location.pathname === SELF_URL) {
+                        location.replace('/pwa/launch');
+                    } else {
+                        location.reload();
+                    }
+                }, 600);
+            }
+
+            probe();
+            setInterval(probe, POLL_INTERVAL);
+            window.addEventListener('online', probe);
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) probe();
+            });
+        })();
+    </script>
+    <script src="/pwa/orders-link.js"></script>
+</body>
+</html>

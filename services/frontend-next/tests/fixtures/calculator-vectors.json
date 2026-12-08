@@ -1,0 +1,1371 @@
+{
+  "about": "Общие примеры для калькуляторов приложения и сайта erablaga.ru. Ожидания пишет web_calculator_vectors_test.dart (UPDATE_WEB_VECTORS=1); копия лежит в services/frontend-next/tests/fixtures/calculator-vectors.json.",
+  "cases": [
+    {
+      "id": "wallpaper-plain-4x3",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": [
+          {
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "count": 1
+          }
+        ]
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05,
+        "rapportCm": 0
+      },
+      "expect": {
+        "quantity": 5,
+        "breakdown": [
+          [
+            "Периметр",
+            "14 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,7 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "14",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "2,8 м (высота + подрезка)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "5 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-rapport-64",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05,
+        "rapportCm": 64
+      },
+      "expect": {
+        "quantity": 5,
+        "breakdown": [
+          [
+            "Периметр",
+            "14 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,7 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "14",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "3,2 м (подгонка под раппорт 64 см)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "5 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-rapport-64-shift-32",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 5,
+        "widthM": 4,
+        "heightM": 2.75,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05,
+        "rapportCm": 64,
+        "shiftCm": 32
+      },
+      "expect": {
+        "quantity": 9,
+        "breakdown": [
+          [
+            "Периметр",
+            "18 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,75 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "17",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "3,52 м (подгонка под раппорт 64 см)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "2 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "9 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-rapport-unknown",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 3.5,
+        "widthM": 3.2,
+        "heightM": 2.5,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 0.53,
+        "rollLengthM": 10.05
+      },
+      "expect": {
+        "quantity": 9,
+        "breakdown": [
+          [
+            "Периметр",
+            "13,4 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,5 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "0,53 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "26",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "2,6 м (высота + подрезка)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "9 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-wide-opening-saves-strips",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 6,
+        "widthM": 4,
+        "heightM": 2.7,
+        "openings": [
+          {
+            "widthM": 2.4,
+            "heightM": 2.1,
+            "count": 1
+          },
+          {
+            "widthM": 1.4,
+            "heightM": 1.5,
+            "count": 2
+          }
+        ]
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05,
+        "rapportCm": 0
+      },
+      "expect": {
+        "quantity": 6,
+        "breakdown": [
+          [
+            "Периметр",
+            "20 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,7 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "19 − 2 за счёт проёмов = 17",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "2,8 м (высота + подрезка)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "6 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-spliced-tall-wall",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 4,
+        "widthM": 4,
+        "heightM": 3.2,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 0.7,
+        "rollLengthM": 2.8,
+        "rapportCm": 0
+      },
+      "expect": {
+        "quantity": 28,
+        "breakdown": [
+          [
+            "Периметр",
+            "16 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "3,2 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "0,7 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "23",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "3,3 м (высота + подрезка)",
+            false
+          ],
+          [
+            "Полоса длиннее рулона",
+            "рулон 2,8 м → каждая полоса из частей",
+            false
+          ],
+          [
+            "Итого",
+            "28 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-even-division",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 2.65,
+        "widthM": 2.65,
+        "heightM": 2.1,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 6.6,
+        "rapportCm": 0
+      },
+      "expect": {
+        "quantity": 4,
+        "breakdown": [
+          [
+            "Периметр",
+            "10,6 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,1 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "10",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "2,2 м (высота + подрезка)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 6,6 м)",
+            false
+          ],
+          [
+            "Итого",
+            "4 рулона",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-area-mode-with-perimeter",
+      "kind": "wallpaper",
+      "room": {
+        "areaM2": 18,
+        "perimeterM": 17,
+        "heightM": 2.6,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05,
+        "rapportCm": 32
+      },
+      "expect": {
+        "quantity": 6,
+        "breakdown": [
+          [
+            "Периметр",
+            "17 м",
+            false
+          ],
+          [
+            "Высота стен",
+            "2,6 м",
+            false
+          ],
+          [
+            "Ширина рулона",
+            "1,06 м",
+            false
+          ],
+          [
+            "Полос нужно",
+            "17",
+            false
+          ],
+          [
+            "Длина одной полосы",
+            "2,88 м (подгонка под раппорт 32 см)",
+            false
+          ],
+          [
+            "Полос из рулона",
+            "3 (рулон 10,05 м)",
+            false
+          ],
+          [
+            "Итого",
+            "6 рулонов",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wallpaper-area-mode-without-perimeter",
+      "kind": "wallpaper",
+      "room": {
+        "areaM2": 18,
+        "heightM": 2.6,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05
+      },
+      "expect": {
+        "blocker": "missingPerimeter"
+      }
+    },
+    {
+      "id": "wallpaper-empty-room",
+      "kind": "wallpaper",
+      "room": {
+        "heightM": 2.7,
+        "openings": []
+      },
+      "wallpaper": {
+        "rollWidthM": 1.06,
+        "rollLengthM": 10.05
+      },
+      "expect": {
+        "blocker": "missingRoom"
+      }
+    },
+    {
+      "id": "wallpaper-no-roll-area-only",
+      "kind": "wallpaper",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": [
+          {
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "count": 1
+          },
+          {
+            "widthM": 2.4,
+            "heightM": 2.1,
+            "count": 1
+          }
+        ]
+      },
+      "wallpaper": {},
+      "expect": {
+        "quantity": null,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "32,76 м²",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tile-floor-straight",
+      "kind": "tile",
+      "room": {
+        "lengthM": 2.4,
+        "widthM": 1.7,
+        "heightM": 2.5,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "straight",
+        "packAreaM2": 1.44
+      },
+      "expect": {
+        "quantity": 4,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "4,08 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "10 % → 4,49 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,44 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "4,49 м² ÷ 1,44 м² → 4",
+            false
+          ],
+          [
+            "Хватит на",
+            "5,76 м²",
+            false
+          ],
+          [
+            "Итого",
+            "4 упаковки",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tile-walls-bathroom",
+      "kind": "tile",
+      "room": {
+        "lengthM": 2.4,
+        "widthM": 1.7,
+        "heightM": 2.5,
+        "openings": [
+          {
+            "widthM": 0.7,
+            "heightM": 2,
+            "count": 1
+          }
+        ]
+      },
+      "sheet": {
+        "surface": "walls",
+        "pattern": "straight",
+        "packAreaM2": 1.5
+      },
+      "expect": {
+        "quantity": 15,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "19,1 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "10 % → 21,01 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,5 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "21,01 м² ÷ 1,5 м² → 15",
+            false
+          ],
+          [
+            "Хватит на",
+            "22,5 м²",
+            false
+          ],
+          [
+            "Итого",
+            "15 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tile-floor-diagonal",
+      "kind": "tile",
+      "room": {
+        "lengthM": 3,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "diagonal",
+        "packAreaM2": 1.08
+      },
+      "expect": {
+        "quantity": 10,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "9 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "15 % → 10,35 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,08 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "10,35 м² ÷ 1,08 м² → 10",
+            false
+          ],
+          [
+            "Хватит на",
+            "10,8 м²",
+            false
+          ],
+          [
+            "Итого",
+            "10 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tile-custom-waste",
+      "kind": "tile",
+      "room": {
+        "lengthM": 3,
+        "widthM": 2,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "herringbone",
+        "wastePercent": 12,
+        "packAreaM2": 1.2
+      },
+      "expect": {
+        "quantity": 6,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "6 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "12 % → 6,72 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,2 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "6,72 м² ÷ 1,2 м² → 6",
+            false
+          ],
+          [
+            "Хватит на",
+            "7,2 м²",
+            false
+          ],
+          [
+            "Итого",
+            "6 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tile-no-pack-area-only",
+      "kind": "tile",
+      "room": {
+        "lengthM": 2.4,
+        "widthM": 1.7,
+        "heightM": 2.5,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "walls",
+        "pattern": "diagonal"
+      },
+      "expect": {
+        "quantity": null,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "20,5 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "15 %",
+            false
+          ],
+          [
+            "Нужно покрыть",
+            "23,57 м²",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-straight-noise",
+      "kind": "floor",
+      "room": {
+        "lengthM": 7,
+        "widthM": 1,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "straight",
+        "packAreaM2": 1.47
+      },
+      "expect": {
+        "quantity": 5,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "7 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "5 % → 7,35 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,47 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "7,35 м² ÷ 1,47 м² → 5",
+            false
+          ],
+          [
+            "Хватит на",
+            "7,35 м²",
+            false
+          ],
+          [
+            "Итого",
+            "5 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-laminate-5x4",
+      "kind": "floor",
+      "room": {
+        "lengthM": 5,
+        "widthM": 4,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "straight",
+        "packAreaM2": 1.96
+      },
+      "expect": {
+        "quantity": 11,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "20 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "5 % → 21 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "1,96 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "21 м² ÷ 1,96 м² → 11",
+            false
+          ],
+          [
+            "Хватит на",
+            "21,56 м²",
+            false
+          ],
+          [
+            "Итого",
+            "11 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-herringbone",
+      "kind": "floor",
+      "room": {
+        "lengthM": 6,
+        "widthM": 3.5,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "herringbone",
+        "packAreaM2": 0.74
+      },
+      "expect": {
+        "quantity": 33,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "21 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "15 % → 24,15 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "0,74 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "24,15 м² ÷ 0,74 м² → 33",
+            false
+          ],
+          [
+            "Хватит на",
+            "24,42 м²",
+            false
+          ],
+          [
+            "Итого",
+            "33 упаковки",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-area-mode",
+      "kind": "floor",
+      "room": {
+        "areaM2": 23.4,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "diagonal",
+        "packAreaM2": 2.2
+      },
+      "expect": {
+        "quantity": 12,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "23,4 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "10 % → 25,74 м²",
+            false
+          ],
+          [
+            "В упаковке",
+            "2,2 м²",
+            false
+          ],
+          [
+            "Упаковок",
+            "25,74 м² ÷ 2,2 м² → 12",
+            false
+          ],
+          [
+            "Хватит на",
+            "26,4 м²",
+            false
+          ],
+          [
+            "Итого",
+            "12 упаковок",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-no-pack-area-only",
+      "kind": "floor",
+      "room": {
+        "lengthM": 5,
+        "widthM": 4,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "straight"
+      },
+      "expect": {
+        "quantity": null,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "20 м²",
+            false
+          ],
+          [
+            "Запас на подрезку",
+            "5 %",
+            false
+          ],
+          [
+            "Нужно покрыть",
+            "21 м²",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "floor-empty-room",
+      "kind": "floor",
+      "room": {
+        "heightM": 2.7,
+        "openings": []
+      },
+      "sheet": {
+        "surface": "floor",
+        "pattern": "straight",
+        "packAreaM2": 1.96
+      },
+      "expect": {
+        "blocker": "missingRoom"
+      }
+    },
+    {
+      "id": "paint-walls-range",
+      "kind": "paint",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": [
+          {
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "count": 1
+          }
+        ]
+      },
+      "paint": {
+        "surface": "walls",
+        "layers": 2,
+        "coverageWorstM2": 8,
+        "coverageBestM2": 11,
+        "containerLitres": 9
+      },
+      "expect": {
+        "quantity": 1,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "35,91 м² (проёмы вычтены)",
+            false
+          ],
+          [
+            "Слоёв",
+            "2",
+            false
+          ],
+          [
+            "Красим всего",
+            "71,82 м²",
+            false
+          ],
+          [
+            "Расход",
+            "8 м²/л",
+            false
+          ],
+          [
+            "Нужно краски",
+            "9 л",
+            false
+          ],
+          [
+            "Объём тары",
+            "9 л",
+            false
+          ],
+          [
+            "Итого",
+            "1 банка",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "paint-walls-small-cans",
+      "kind": "paint",
+      "room": {
+        "lengthM": 5,
+        "widthM": 4,
+        "heightM": 2.8,
+        "openings": [
+          {
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "count": 1
+          },
+          {
+            "widthM": 1.4,
+            "heightM": 1.5,
+            "count": 2
+          }
+        ]
+      },
+      "paint": {
+        "surface": "walls",
+        "layers": 2,
+        "coverageWorstM2": 10,
+        "containerLitres": 2.5
+      },
+      "expect": {
+        "quantity": 4,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "44,31 м² (проёмы вычтены)",
+            false
+          ],
+          [
+            "Слоёв",
+            "2",
+            false
+          ],
+          [
+            "Красим всего",
+            "88,62 м²",
+            false
+          ],
+          [
+            "Расход",
+            "10 м²/л",
+            false
+          ],
+          [
+            "Нужно краски",
+            "8,9 л",
+            false
+          ],
+          [
+            "Объём тары",
+            "2,5 л",
+            false
+          ],
+          [
+            "Итого",
+            "4 банки",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "paint-ceiling-one-coat",
+      "kind": "paint",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "paint": {
+        "surface": "ceiling",
+        "layers": 1,
+        "coverageWorstM2": 12,
+        "coverageBestM2": 14,
+        "containerLitres": 0.9
+      },
+      "expect": {
+        "quantity": 2,
+        "breakdown": [
+          [
+            "Площадь потолка",
+            "12 м²",
+            false
+          ],
+          [
+            "Слоёв",
+            "1",
+            false
+          ],
+          [
+            "Красим всего",
+            "12 м²",
+            false
+          ],
+          [
+            "Расход",
+            "12 м²/л",
+            false
+          ],
+          [
+            "Нужно краски",
+            "1 л",
+            false
+          ],
+          [
+            "Объём тары",
+            "0,9 л",
+            false
+          ],
+          [
+            "Итого",
+            "2 банки",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "paint-three-layers",
+      "kind": "paint",
+      "room": {
+        "lengthM": 3.3,
+        "widthM": 2.9,
+        "heightM": 2.55,
+        "openings": []
+      },
+      "paint": {
+        "surface": "walls",
+        "layers": 3,
+        "coverageWorstM2": 7,
+        "containerLitres": 4.5
+      },
+      "expect": {
+        "quantity": 4,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "31,62 м² (проёмы вычтены)",
+            false
+          ],
+          [
+            "Слоёв",
+            "3",
+            false
+          ],
+          [
+            "Красим всего",
+            "94,86 м²",
+            false
+          ],
+          [
+            "Расход",
+            "7 м²/л",
+            false
+          ],
+          [
+            "Нужно краски",
+            "13,6 л",
+            false
+          ],
+          [
+            "Объём тары",
+            "4,5 л",
+            false
+          ],
+          [
+            "Итого",
+            "4 банки",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "paint-no-coverage-area-only",
+      "kind": "paint",
+      "room": {
+        "lengthM": 4,
+        "widthM": 3,
+        "heightM": 2.7,
+        "openings": [
+          {
+            "widthM": 0.9,
+            "heightM": 2.1,
+            "count": 1
+          }
+        ]
+      },
+      "paint": {
+        "surface": "walls",
+        "layers": 2
+      },
+      "expect": {
+        "quantity": null,
+        "breakdown": [
+          [
+            "Площадь стен",
+            "35,91 м² (проёмы вычтены)",
+            false
+          ],
+          [
+            "Слоёв",
+            "2",
+            false
+          ],
+          [
+            "Красим всего",
+            "71,82 м²",
+            true
+          ]
+        ]
+      }
+    },
+    {
+      "id": "paint-walls-area-mode-no-perimeter",
+      "kind": "paint",
+      "room": {
+        "areaM2": 12,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "paint": {
+        "surface": "walls",
+        "layers": 2,
+        "coverageWorstM2": 8,
+        "containerLitres": 9
+      },
+      "expect": {
+        "blocker": "missingPerimeter"
+      }
+    },
+    {
+      "id": "paint-floor-area-mode",
+      "kind": "paint",
+      "room": {
+        "areaM2": 12,
+        "heightM": 2.7,
+        "openings": []
+      },
+      "paint": {
+        "surface": "floor",
+        "layers": 2,
+        "coverageWorstM2": 8,
+        "containerLitres": 2.7
+      },
+      "expect": {
+        "quantity": 2,
+        "breakdown": [
+          [
+            "Площадь пола",
+            "12 м²",
+            false
+          ],
+          [
+            "Слоёв",
+            "2",
+            false
+          ],
+          [
+            "Красим всего",
+            "24 м²",
+            false
+          ],
+          [
+            "Расход",
+            "8 м²/л",
+            false
+          ],
+          [
+            "Нужно краски",
+            "3 л",
+            false
+          ],
+          [
+            "Объём тары",
+            "2,7 л",
+            false
+          ],
+          [
+            "Итого",
+            "2 банки",
+            true
+          ]
+        ]
+      }
+    }
+  ]
+}

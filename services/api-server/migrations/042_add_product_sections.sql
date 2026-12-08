@@ -1,0 +1,8 @@
+ALTER TABLE mydb.products
+    ADD COLUMN IF NOT EXISTS about_product  VARCHAR(300),
+    ADD COLUMN IF NOT EXISTS equipment      VARCHAR(300),
+    ADD COLUMN IF NOT EXISTS warranty       VARCHAR(300),
+    ADD COLUMN IF NOT EXISTS extra_info     VARCHAR(300);
+
+ALTER TABLE mydb.companies
+    ADD COLUMN IF NOT EXISTS about  VARCHAR(300);

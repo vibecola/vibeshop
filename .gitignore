@@ -1,0 +1,119 @@
+# Environment variables and secrets
+.env
+.env.*
+secrets/
+secrets2/
+typesense-data/
+typesense-analytics/
+docs/
+tools/
+bash.exe.stackdump
+
+# IDE settings
+.vscode/
+.idea/
+.fleet/
+.claude/
+.agent/
+.agents/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+build/
+dist/
+docs/
+
+# NodeJS / JavaScript artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+dist/
+dist-ssr/
+*.local
+.next/
+# Любая сборка Next в отдельный каталог. Имя ему даёт NEXT_DIST_DIR (читается в
+# next.config.ts), то есть оно может быть каким угодно. Три уже заведены по
+# делу: `.next-dev` (dev отделён от прод-сборки, чтобы `next build` не удалял
+# чанки у работающего `next dev`), `.next-check` (проверочная сборка рядом с
+# живым dev) и `.next-e2e` (браузерный набор).
+#
+# Шаблон здесь не ради них, а ради четвёртого имени, которое кто-нибудь
+# придумает под разовую проверку. Поимённый список ловит только известные, и
+# сборка в незнакомый каталог уезжает в `git add -A` целиком — десятки
+# мегабайт выхлопа, которые в списке файлов почти не видно.
+.next-*/
+services/frontend-next/test-results/
+services/frontend-next/playwright-report/
+*.tsbuildinfo
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Приёмник файлов импорта (raw drop-off) — bind mount с залитыми прайсами
+/data/import_inbox/
+
+# Logs and databases
+*.log
+*.sqlite3
+*.db
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Personal / Unrelated
+*.pdf
+Эко/
+
+/scripts/
+
+# ML-веса (большие бинарники — в git не храним)
+*.onnx
+*.onnx.data
+services/visual-search/models/
+
+# Выгрузка медиа из volume и отчёт чистки сирот (гигабайты, не для git)
+mediabucket-files/
+orphan_media.txt
+
+.codex/
+
+# k6-нагрузочные тесты — рабочий инструмент, не часть приложения
+services/api-server/k6/
+
+# CrowdSec рантайм-данные (config + sqlite db), не для git
+/data/
+# Снимки страниц и логи консоли от MCP Playwright — мусор отладочной сессии,
+# пишется рядом с рабочим каталогом. В .dockerignore этого сервиса уже закрыт.
+.playwright-mcp/
+
+# макеты brainstorming
+.superpowers/
+
+# Пишет сам Next при каждом запуске (путь зависит от .next-dev / .next-e2e),
+# next dev и next build создают его заново: в git он только шумит.
+services/frontend-next/next-env.d.ts
+# Блок подсказок для ИИ-агентов, который next dev дописывает сам.
+services/frontend-next/AGENTS.md
+# Личная настройка MCP-серверов Claude Code / Claude Desktop.
+/.mcp.json
+/claude_desktop_config.json
+.vs/

@@ -1,0 +1,111 @@
+.products {
+  container-type: inline-size;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-areas:
+    'thumb title remove'
+    'price price price'
+    'discount discount discount'
+    'total total total';
+  align-items: start;
+  gap: 10px 12px;
+  padding: 14px 16px;
+}
+
+.headings {
+  display: none;
+}
+
+.thumb { grid-area: thumb; }
+.title { grid-area: title; min-width: 0; }
+.price { grid-area: price; }
+.discount { grid-area: discount; }
+.total { grid-area: total; }
+.remove { grid-area: remove; }
+
+.metric {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mobileLabel {
+  font-size: 13px;
+  color: var(--color-proc-muted);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.attachments figure:not(:has(figcaption))::after {
+  display: block;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--color-proc-muted);
+  content: attr(aria-label);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 760px) {
+  @container (min-width: 560px) {
+    .columns {
+      grid-template-columns: 44px minmax(100px, 1fr) 74px 136px 72px 44px;
+      grid-template-areas: 'thumb title price discount total remove';
+      column-gap: 10px;
+    }
+
+    .headings {
+      display: grid;
+      grid-template-areas: none;
+      padding-block: 10px;
+    }
+
+    .productHeading { grid-column: span 2; }
+    .mobileLabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .metric {
+      display: block;
+      align-self: start;
+    }
+
+    .metric > span:last-child {
+      display: block;
+    }
+
+    .metric > span:last-child,
+    .price > div > span:last-child {
+      padding-top: 12px;
+    }
+
+    .price > div > span:last-child { display: block; }
+    .details { padding-inline: 70px 16px; }
+  }
+
+  @container (min-width: 660px) {
+    .columns {
+      grid-template-columns: 44px minmax(140px, 1fr) 88px 156px 88px 44px;
+      column-gap: 12px;
+      padding-inline: 20px;
+    }
+
+    .details { padding-inline: 76px 20px; }
+  }
+}

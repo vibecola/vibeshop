@@ -99,9 +99,10 @@ type Props = {
    */
   followKeyboard?: boolean;
   /**
-   * Только вместе с `followKeyboard`: на телефоне шторка встаёт на весь экран, от самого
-   * верха, без зазора и скруглений, а безопасная зона уходит в отступ шапки. Выезжает так же
-   * снизу. Для открытой переписки: зазор и ручка сверху — место, отнятое у сообщений.
+   * Только вместе с `followKeyboard`: экран, а не шторка с формой. Выезжает снизу целиком,
+   * не проявляясь (полупрозрачный, он показывал бы шторку под собой сквозь сообщения), и
+   * название в шапке в одну строку. Ручка и скругления остаются: по ним видно, что экран
+   * выехал поверх и его можно смахнуть вниз. Для открытой переписки.
    */
   fullScreen?: boolean;
   children: React.ReactNode;
@@ -217,12 +218,7 @@ export function BottomSheet({
         inert={!open}
         tabIndex={-1}
         className={`fixed inset-x-0 outline-none ${
-          followKeyboard && fullScreen
-            ? // Во весь экран: верх — край экрана (или верх видимой области при клавиатуре),
-              // безопасная зона внутри, в отступе шапки. Без клавиатуры высоты нет, и шторка
-              // растянута между верхом и низом.
-              "top-[var(--kb-top,0px)] bottom-[var(--vv-bottom)] h-[var(--kb-sheet-h)] max-h-none md:h-auto md:max-h-[86svh]"
-            : followKeyboard
+          followKeyboard
             ? // Верх — безопасная зона (а при клавиатуре ещё и верх видимой области), низ —
               // тот же, что у всех. С клавиатурой задана и высота: тогда `bottom` браузер
               // игнорирует, и шторка стоит ровно на видимой области. Без клавиатуры
@@ -231,7 +227,7 @@ export function BottomSheet({
             : "bottom-[var(--vv-bottom)] max-h-[88svh]"
         } ${
           underNav ? "z-[39]" : "z-50"
-        } flex flex-col ${fullScreen && followKeyboard ? "rounded-none" : "rounded-t-[20px]"} bg-white shadow-2xl transition-[transform,translate,opacity] duration-slow ease-sheet will-change-transform data-[drag]:transition-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:max-h-[86svh] md:-translate-x-1/2 md:rounded-2xl ${
+        } flex flex-col rounded-t-[20px] bg-white shadow-2xl transition-[transform,translate,opacity] duration-slow ease-sheet will-change-transform data-[drag]:transition-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:max-h-[86svh] md:-translate-x-1/2 md:rounded-2xl ${
           wide ? "md:w-[min(48rem,92vw)]" : "md:w-[min(32rem,92vw)]"
         } ${
           open
@@ -249,11 +245,7 @@ export function BottomSheet({
           {...dragHandlers}
           className="shrink-0 touch-none select-none md:touch-auto"
         >
-          {fullScreen && followKeyboard ? (
-            // Ручки во весь экран нет: тянуть вниз по-прежнему можно за шапку, а место сверху
-            // отдано безопасной зоне.
-            <div className="h-[env(safe-area-inset-top)] md:h-0" />
-          ) : dismissible ? (
+          {dismissible ? (
             // С клавиатурой (`kb-open`, только у `followKeyboard`) ручка и подзаголовок прячутся:
             // в Safari над клавиатурой ещё строка адреса, и место нужно переписке.
             <div

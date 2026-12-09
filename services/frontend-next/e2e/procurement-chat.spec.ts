@@ -106,9 +106,9 @@ test.describe("phone", () => {
     const dialog = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
     const input = page.getByRole("textbox", { name: /Сообщение для/ });
     await expect(input).toHaveAttribute("placeholder", "Сообщение");
-    // Переписка — шторка во весь экран: от самого верха до низа, без зазора.
+    // Переписка — шторка во весь экран: верх у безопасной зоны (здесь 0 + зазор 8px), с ручкой.
     const full = (await dialog.boundingBox())!;
-    expect(full.y).toBe(0);
+    expect(full.y).toBeLessThanOrEqual(12);
     expect(full.y + full.height).toBeGreaterThan(840);
     // Над перепиской только «назад», компания и закрытие: ни текста заявки с правкой, ни
     // меню, ни категории, ни вкладок.

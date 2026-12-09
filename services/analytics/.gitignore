@@ -1,0 +1,8 @@
+.env
+
+# Локально собранные бинарники (в образе они собираются в builder-стадии).
+/analytics-worker
+/analytics-migrate
+*.exe
+
+*.stackdump

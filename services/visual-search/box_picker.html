@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Box Picker — координаты для tryon</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 16px; background: #f5f5f7; color: #222; }
+  h1 { font-size: 18px; }
+  .hint { color: #555; font-size: 14px; margin-bottom: 12px; }
+  #wrap { position: relative; display: inline-block; border: 1px solid #ccc; cursor: crosshair; line-height: 0; }
+  #img { display: block; max-width: 90vw; user-select: none; -webkit-user-drag: none; }
+  #overlay { position: absolute; left: 0; top: 0; }
+  .row { margin: 8px 0; }
+  button { padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  table { border-collapse: collapse; margin-top: 10px; font-size: 13px; background: #fff; }
+  th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: center; }
+  input.pid { width: 90px; }
+  textarea { width: 100%; max-width: 700px; height: 150px; font-family: monospace; font-size: 13px; margin-top: 8px; }
+  .pill { display:inline-block; background:#ff005a; color:#fff; border-radius:4px; padding:1px 6px; font-weight:bold; }
+</style>
+</head>
+<body>
+  <h1>Box Picker для tryon</h1>
+  <div class="hint">
+    1) Выбери фото комнаты. 2) Зажми ЛКМ и растяни рамку на предмете. 3) Впиши product_id для каждой рамки.
+    4) Скопируй JSON снизу в поле <code>placements</code>. Координаты считаются в долях 0..1 автоматически.
+  </div>
+
+  <div class="row">
+    <input type="file" id="file" accept="image/*">
+    <button id="undo">Удалить последнюю</button>
+    <button id="clear">Очистить все</button>
+  </div>
+
+  <div id="wrap" style="display:none;">
+    <img id="img" alt="">
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <table id="tbl" style="display:none;">
+    <thead><tr><th>#</th><th>product_id</th><th>x</th><th>y</th><th>w</th><th>h</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <textarea id="out" readonly placeholder="Здесь появится JSON для placements"></textarea>
+  <div class="row"><button id="copy">Скопировать JSON</button></div>
+
+<script>
+const fileInput = document.getElementById('file');
+const wrap = document.getElementById('wrap');
+const img = document.getElementById('img');
+const cv = document.getElementById('overlay');
+const ctx = cv.getContext('2d');
+const tbody = document.querySelector('#tbl tbody');
+const tbl = document.getElementById('tbl');
+const out = document.getElementById('out');
+
+let boxes = [];          // {x,y,w,h} в долях 0..1
+let pids = [];           // product_id строкой
+let drag = null;         // {x0,y0} в пикселях канваса
+
+fileInput.addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  img.src = URL.createObjectURL(f);
+});
+
+img.addEventListener('load', () => {
+  wrap.style.display = 'inline-block';
+  cv.width = img.clientWidth;
+  cv.height = img.clientHeight;
+  redraw();
+});
+
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+cv.addEventListener('mousedown', e => { drag = pos(e); });
+cv.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const p = pos(e);
+  redraw();
+  drawRect(Math.min(drag.x, p.x), Math.min(drag.y, p.y), Math.abs(p.x - drag.x), Math.abs(p.y - drag.y), '?');
+});
+window.addEventListener('mouseup', e => {
+  if (!drag) return;
+  const p = pos(e);
+  const px = Math.min(drag.x, p.x), py = Math.min(drag.y, p.y);
+  const pw = Math.abs(p.x - drag.x), ph = Math.abs(p.y - drag.y);
+  drag = null;
+  if (pw < 5 || ph < 5) { redraw(); return; }  // случайный клик
+  // нормализуем и клампим в [0,1]
+  let x = px / cv.width, y = py / cv.height;
+  let w = pw / cv.width, h = ph / cv.height;
+  if (x + w > 1) w = 1 - x;
+  if (y + h > 1) h = 1 - y;
+  boxes.push({ x: r3(x), y: r3(y), w: r3(w), h: r3(h) });
+  pids.push('');
+  render();
+});
+
+document.getElementById('undo').onclick = () => { boxes.pop(); pids.pop(); render(); };
+document.getElementById('clear').onclick = () => { boxes = []; pids = []; render(); };
+document.getElementById('copy').onclick = () => { out.select(); document.execCommand('copy'); };
+
+function r3(v) { return Math.round(v * 1000) / 1000; }
+
+function drawRect(x, y, w, h, label) {
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ff005a';
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = '#ff005a';
+  ctx.font = 'bold 16px sans-serif';
+  const t = String(label);
+  const tw = ctx.measureText(t).width;
+  ctx.fillRect(x, y, tw + 8, 20);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(t, x + 4, y + 15);
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  boxes.forEach((b, i) => drawRect(b.x * cv.width, b.y * cv.height, b.w * cv.width, b.h * cv.height, i + 1));
+}
+
+function render() {
+  redraw();
+  tbl.style.display = boxes.length ? 'table' : 'none';
+  tbody.innerHTML = '';
+  boxes.forEach((b, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="pill">${i + 1}</span></td>
+      <td><input class="pid" data-i="${i}" type="number" min="1" value="${pids[i]}" placeholder="product_id"></td>
+      <td>${b.x}</td><td>${b.y}</td><td>${b.w}</td><td>${b.h}</td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('input.pid').forEach(inp => {
+    inp.oninput = () => { pids[inp.dataset.i] = inp.value; emit(); };
+  });
+  emit();
+}
+
+function emit() {
+  const placements = boxes.map((b, i) => ({
+    product_id: pids[i] ? Number(pids[i]) : null,
+    box: { x: b.x, y: b.y, w: b.w, h: b.h }
+  }));
+  out.value = JSON.stringify(placements, null, 2);
+}
+</script>
+</body>
+</html>

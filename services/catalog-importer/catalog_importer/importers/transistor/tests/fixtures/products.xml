@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data version="3.00" created="2026-09-09T00:00:00+03:00">
+  <product>
+    <article>061926</article>
+    <ean13>4690612046709</ean13>
+    <groups>
+      <group order="5" isMain="1">211</group>
+      <group order="9">210</group>
+    </groups>
+    <name>Блок питания ARV-DRP75-24-Y (24V, 3.2A, 75W) (Arlight, IP20 Металл, 5 лет)</name>
+    <brand>4</brand>
+    <serie>AAA1</serie>
+    <warranty>60</warranty>
+    <tnved>8504408200</tnved>
+    <modified>26.11.2025 17:08:34</modified>
+    <texts>
+      <text type="descript" mime="text/plain">Источник напряжения с гальванической развязкой. Выходные параметры: 24 В, 3.2 А, 75 Вт. Негерметичный металлический корпус IP 20 для установки на DIN-рейку.</text>
+      <text type="application" mime="text/plain">Источник напряжения для монтажа на DIN-рейку. Устанавливается в электрический щит или шкаф.</text>
+    </texts>
+    <obsolete>0</obsolete>
+    <unit>796</unit>
+    <package>
+      <packID>1</packID>
+      <name>Коробка (картон)</name>
+      <qty unit="796">1</qty>
+      <length unit="6">0.147</length>
+      <width unit="6">0.045</width>
+      <height unit="6">0.145</height>
+      <weight unit="166">0.5</weight>
+      <volume unit="113">0.000959</volume>
+    </package>
+    <statuses>
+      <status type="production">7</status>
+    </statuses>
+    <prices currency="RUB">
+      <price type="retail">7499.80</price>
+      <price type="mrc1">6374.83</price>
+      <price type="my">4124.89</price>
+    </prices>
+    <instock>
+      <status type="possible">-1</status>
+    </instock>
+    <country>КИТАЙ</country>
+    <files>
+      <file type="datasheet" mime="application/pdf" id="D1" name="ds.pdf">https://assets.transistor.ru/files/v3/sites/file.file?id=D1</file>
+      <file type="image" mime="image/jpeg" id="I1" name="061926-mini.jpg">https://assets.transistor.ru/files/v3/sites/file.file?id=I1</file>
+      <file type="photo-main" mime="image/jpeg" id="M1" name="061926-main.jpg">https://assets.transistor.ru/files/v3/sites/file.file?id=M1</file>
+      <file type="draw" mime="image/jpeg" id="W1" name="061926-draw.jpg">https://assets.transistor.ru/files/v3/sites/file.file?id=W1</file>
+    </files>
+  </product>
+  <product>
+    <article>063258</article>
+    <ean13>4690612052113</ean13>
+    <groups>
+      <group order="1" isMain="1">311</group>
+    </groups>
+    <name>Лента CSP-X420-4mm 24V White6000 (10 W/m, IP20, 20m PRO REEL) (Arlight, узкая)</name>
+    <brand>4</brand>
+    <serie>BBB2</serie>
+    <warranty>36</warranty>
+    <modified>26.11.2025 17:08:34</modified>
+    <texts>
+      <text type="descript" mime="text/plain">Светодиодная узкая лента сплошного свечения CSP серии X420 (монтажная бобина 20 м). Цвет БЕЛЫЙ 6000K, индекс цветопередачи CRI&gt;90, угол 160°. Питание 24 В, мощность 10 Вт/м. Мин. отрезок 16.67 мм. Цена за 1 м.</text>
+    </texts>
+    <obsolete>0</obsolete>
+    <unit>6</unit>
+    <package>
+      <packID>3</packID>
+      <name>Пакет (полиэтилен)</name>
+      <qty unit="6">20</qty>
+      <weight unit="166">0.44</weight>
+    </package>
+    <statuses>
+      <status type="production">7</status>
+    </statuses>
+    <prices currency="RUB">
+      <price type="retail">1388</price>
+      <price type="my">763.39</price>
+    </prices>
+    <instock>
+      <stock type="free" unit="006">900</stock>
+      <status type="possible">-1</status>
+    </instock>
+    <country>КИТАЙ</country>
+    <files>
+      <file type="photo" mime="image/jpeg" id="P2" name="063258.jpg">https://assets.transistor.ru/files/v3/sites/file.file?id=P2</file>
+      <file type="photo-main" mime="image/jpeg" id="M2" name="063258-main.jpg">https://assets.transistor.ru/files/v3/sites/file.file?id=M2</file>
+    </files>
+  </product>
+  <product>
+    <article>000001</article>
+    <groups><group order="1" isMain="1">111</group></groups>
+    <name>Заглушка снятая с производства</name>
+    <brand>4</brand>
+    <serie/>
+    <warranty>12</warranty>
+    <modified>26.11.2025 17:08:34</modified>
+    <texts><text type="descript" mime="text/plain">Старая заглушка.</text></texts>
+    <obsolete>-1</obsolete>
+    <unit>796</unit>
+    <files/>
+  </product>
+  <product>
+    <article>000002</article>
+    <groups><group order="1" isMain="1">999999</group></groups>
+    <name>Товар из неизвестной группы</name>
+    <brand>0</brand>
+    <serie/>
+    <warranty>24</warranty>
+    <modified>26.11.2025 17:08:34</modified>
+    <texts><text type="descript" mime="text/plain">Описание.</text></texts>
+    <obsolete>0</obsolete>
+    <unit>839</unit>
+    <statuses><status type="production">3</status></statuses>
+    <prices currency="RUB"><price type="retail">100</price></prices>
+    <instock><stock type="free" unit="839">4</stock></instock>
+    <files/>
+  </product>
+</data>

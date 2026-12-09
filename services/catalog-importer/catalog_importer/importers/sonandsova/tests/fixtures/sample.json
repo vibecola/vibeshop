@@ -1,0 +1,113 @@
+{
+  "total": 7,
+  "parts": [
+    {
+      "uid": 100,
+      "title": "Кровати",
+      "parentuid": "",
+      "path": [
+        "Кровати"
+      ]
+    },
+    {
+      "uid": 200,
+      "title": "Декор",
+      "parentuid": "",
+      "path": [
+        "Декор"
+      ]
+    }
+  ],
+  "products": [
+    {
+      "uid": 111,
+      "title": "Ваза стекло",
+      "sku": "",
+      "price": "4500",
+      "descr": "",
+      "partuids": "[200]",
+      "externalid": "EXT-111",
+      "editions": []
+    },
+    {
+      "uid": 222,
+      "title": "Кровать «Верона»",
+      "sku": "",
+      "price": null,
+      "descr": "<strong>от 120.000 ₽</strong>",
+      "partuids": "[100]",
+      "externalid": "EXT-222",
+      "editions": []
+    },
+    {
+      "uid": 333,
+      "title": "Кровать «Милан»",
+      "sku": "",
+      "price": null,
+      "descr": "от 25 000 ₽",
+      "partuids": "[100]",
+      "externalid": "EXT-333",
+      "editions": []
+    },
+    {
+      "uid": 444,
+      "title": "Кресло «Магнифик»",
+      "sku": "",
+      "price": null,
+      "descr": "от 95.000₽",
+      "partuids": "[100]",
+      "externalid": "EXT-444",
+      "editions": []
+    },
+    {
+      "uid": 555,
+      "title": "Диван «Синица»",
+      "sku": "",
+      "price": null,
+      "descr": "<strong>от 145.000 ₽</strong>",
+      "partuids": "[100]",
+      "externalid": "EXT-555",
+      "editions": [
+        {
+          "uid": 5551,
+          "sku": "",
+          "price": "",
+          "priceold": "",
+          "quantity": "",
+          "img": "https://cdn.example.com/white.jpg",
+          "Цвета": "Белый"
+        },
+        {
+          "uid": 5552,
+          "sku": "",
+          "price": "",
+          "priceold": "",
+          "quantity": "",
+          "img": "https://cdn.example.com/grey.jpg",
+          "Цвета": "Серый"
+        }
+      ],
+      "json_options": "[{\"title\":\"Цвета\",\"params\":{\"view\":\"buttons\"},\"values\":[\"Белый\",\"Серый\"]}]"
+    },
+    {
+      "uid": 666,
+      "title": "Набор полотенец DELUXE",
+      "sku": "",
+      "price": null,
+      "descr": "",
+      "partuids": "[200]",
+      "externalid": "EXT-666",
+      "editions": []
+    },
+    {
+      "uid": 777,
+      "title": "Стул «Норд»",
+      "sku": "",
+      "price": null,
+      "descr": "Срок изготовления: 14 рабочих дней",
+      "partuids": "[200]",
+      "externalid": "EXT-777",
+      "editions": []
+    }
+  ]
+}

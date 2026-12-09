@@ -1,0 +1,31 @@
+[project]
+name = "visual-search"
+version = "0.1.0"
+description = "Фото-поиск товаров: ONNX-эмбеддинг DINOv3 -> pgvector"
+requires-python = ">=3.11"
+# Рантайм — БЕЗ torch/transformers (лёгкий образ ~150 МБ RSS).
+dependencies = [
+    "numpy>=2.4.6",
+    "onnxruntime>=1.27.0",
+    "pillow>=13.0.0",
+    "grpcio>=1.68.0",
+    "asyncpg>=0.30.0",
+    "redis>=5.2.0",
+    "httpx>=0.28.0",
+    "sentry-sdk>=2.50.0",
+]
+
+[project.optional-dependencies]
+# Разовый экспорт ONNX (export_onnx.py). Тянет torch — НЕ в рантайм-образ.
+export = [
+    "torch>=2.12.1",
+    "torchvision>=0.27.1",
+    "transformers>=5.12.1",
+    "onnx>=1.22.0",
+    "onnx-ir>=0.2.1",
+    "onnxscript>=0.7.0",
+]
+# Разовая генерация gRPC-стабов (вне образа: стабы коммитятся в generated/).
+dev = [
+    "grpcio-tools>=1.68.0",
+]

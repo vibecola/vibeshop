@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data version="3.00">
+  <groups>
+    <group><id>100</id><parent>1</parent><order>1</order><enclosure>1</enclosure><obsolete>0</obsolete><name>Алюминиевые профили</name></group>
+    <group><id>110</id><parent>100</parent><order>1</order><enclosure>1</enclosure><obsolete>0</obsolete><name>ARLIGHT S-LUX</name></group>
+    <group><id>111</id><parent>110</parent><order>1</order><enclosure>0</enclosure><obsolete>0</obsolete><name>Заглушки S-LUX</name></group>
+    <group><id>200</id><parent>1</parent><order>2</order><enclosure>1</enclosure><obsolete>0</obsolete><name>Источники питания</name></group>
+    <group><id>210</id><parent>200</parent><order>1</order><enclosure>1</enclosure><obsolete>0</obsolete><name>Блоки питания на DIN-рейку</name></group>
+    <group><id>211</id><parent>210</parent><order>1</order><enclosure>0</enclosure><obsolete>0</obsolete><name>Металлический корпус</name></group>
+    <group><id>300</id><parent>1</parent><order>3</order><enclosure>1</enclosure><obsolete>0</obsolete><name>Светодиодные ленты</name></group>
+    <group><id>310</id><parent>300</parent><order>1</order><enclosure>1</enclosure><obsolete>0</obsolete><name>Узкие ленты</name></group>
+    <group><id>311</id><parent>310</parent><order>1</order><enclosure>0</enclosure><obsolete>0</obsolete><name>Серия CSP X420</name></group>
+  </groups>
+</data>

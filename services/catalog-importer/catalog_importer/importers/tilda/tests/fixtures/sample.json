@@ -1,0 +1,97 @@
+{
+  "total": 3,
+  "parts": [
+    {
+      "uid": 100,
+      "title": "Каталог",
+      "parentuid": "",
+      "path": ["Каталог"]
+    },
+    {
+      "uid": 200,
+      "title": "Панели",
+      "parentuid": 100,
+      "path": ["Каталог", "Панели"]
+    }
+  ],
+  "options": [
+    {
+      "title": "Цвет",
+      "params": {"view": "radio", "hasColor": true, "linkImage": true},
+      "values": [{"id": 1, "value": "Белый"}, {"id": 2, "value": "Чёрный"}]
+    }
+  ],
+  "products": [
+    {
+      "uid": 111,
+      "title": "Панель простая",
+      "sku": "",
+      "text": "<p>Описание с <b>html</b></p>",
+      "descr": "Короткое описание",
+      "mark": "Хит",
+      "price": "7500.0000",
+      "priceold": "9000",
+      "quantity": "4",
+      "unit": "шт",
+      "gallery": "[{\"img\":\"https://cdn.example.com/a.jpg\"},{\"img\":\"https://cdn.example.com/b.jpg\"}]",
+      "partuids": "[200]",
+      "externalid": "EXT-111",
+      "pack_x": 1022,
+      "pack_y": 3000,
+      "pack_z": 0,
+      "pack_m": 12.5,
+      "editions": [
+        {
+          "uid": 111,
+          "price": "7500.0000",
+          "priceold": "",
+          "sku": "",
+          "quantity": "",
+          "img": "https://cdn.example.com/a.jpg"
+        }
+      ],
+      "characteristics": [
+        {"title": "Материал", "value": "Бамбук"}
+      ]
+    },
+    {
+      "uid": 222,
+      "title": "Панель с вариантами",
+      "sku": "PANEL-222",
+      "price": "1000",
+      "gallery": "[{\"img\":\"https://cdn.example.com/base.jpg\"}]",
+      "partuids": "[100]",
+      "editions": [
+        {
+          "uid": 2221,
+          "price": "1100",
+          "priceold": "1300",
+          "sku": "PANEL-222-W",
+          "quantity": "7",
+          "img": "https://cdn.example.com/white.jpg",
+          "options": [{"title": "Цвет", "value": "Белый"}]
+        },
+        {
+          "uid": 2222,
+          "price": "",
+          "priceold": "",
+          "sku": "",
+          "quantity": "",
+          "img": "",
+          "options": [{"title": "Цвет", "value": "Чёрный"}]
+        }
+      ],
+      "characteristics": [
+        {"title": "Материал", "value": "Полиуретан"}
+      ]
+    },
+    {
+      "uid": 333,
+      "title": "",
+      "price": "500",
+      "partuids": "[200]",
+      "editions": [],
+      "characteristics": []
+    }
+  ]
+}

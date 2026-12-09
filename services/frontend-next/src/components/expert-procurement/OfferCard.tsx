@@ -203,7 +203,7 @@ export function OfferCard({
 
       <div className="divide-y divide-gray-100">
         {offer.items.map((item, index) => (
-          <ItemRow
+          <OfferItemRow
             key={`${item.product_id ?? "c"}-${index}`}
             item={item}
             budget={budget}
@@ -336,7 +336,8 @@ function Term({
   );
 }
 
-function ItemRow({
+/** Строка товара предложения: фото, цена, скидка, изменение цены. Одна на карточку и панель проекта. */
+export function OfferItemRow({
   item,
   budget,
   quantityValue,

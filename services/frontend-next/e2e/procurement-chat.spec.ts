@@ -4,8 +4,18 @@
  * телефоне смахивание влево отвечает, удержание открывает меню. Касания — настоящие
  * (`Input.dispatchTouchEvent`), а не мышь: жесты слушают только палец.
  */
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "./support";
 const scenario = { procurement: true, toursSeen: "procurement-expert-2026-11" };
+const SOFAS = "Два дивана в светлой ткани для гостиной";
+
+/** Заявка открывается строкой списка, ветка — кнопкой чата в карточке предложения. */
+async function openChat(page: Page) {
+  await page.getByRole("button", { name: new RegExp(`^${SOFAS}`) }).click();
+  await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
+    .getByRole("button", { name: /^Чат с Северная мебельная мастерская/ }).click();
+}
 
 test.describe("desktop", () => {
   test("panel fits the screen, edit own message", async ({ expertPage: page, api }) => {
@@ -13,12 +23,11 @@ test.describe("desktop", () => {
     await page.setViewportSize({ width: 1366, height: 650 });
     await page.routeWebSocket("**/api/support/ws", () => {});
     await page.goto("/expert/procurement/41");
-    await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
-      .getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" }).click();
+    await openChat(page);
     const input = page.getByRole("textbox", { name: /Сообщение для/ });
     await expect(input).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "Отправить сообщение", exact: true })).toBeInViewport({ ratio: 1 });
-    const panel = page.getByRole("region", { name: /Предложение от/ });
+    const panel = page.getByRole("region", { name: /^Заявка:/ });
     const box = await panel.boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(650);
     const mine = page.getByText("Стационарная посадка, глубина до 100 см", { exact: false }).first();
@@ -39,22 +48,18 @@ test.describe("phone", () => {
     await api.scenario("specialist", "specialist", scenario);
     await page.routeWebSocket("**/api/support/ws", () => {});
     await page.goto("/expert/procurement/41");
-    // Страница под шторкой не меняется: ни кнопки «Детали проекта» в шапке, ни подмены блока
-    // деталей панелью — иначе высота страницы скакала на открытии и закрытии чата.
+    // Страница под шторкой не меняется: панель заявки на телефоне — шторка, а не блок в
+    // странице, иначе высота страницы скакала бы на открытии и закрытии чата.
     const main = page.locator("main");
-    const open = page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
-      .getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" });
-    await expect(open).toBeVisible();
+    await expect(page.getByRole("button", { name: new RegExp(`^${SOFAS}`) })).toBeVisible();
     await page.waitForTimeout(400);
     const before = await main.evaluate((el) => el.scrollHeight);
-    await open.click();
+    await openChat(page);
     await page.waitForTimeout(600);
-    await expect(page.locator("button", { hasText: "Детали проекта" })).toHaveCount(0);
     expect(await main.evaluate((el) => el.scrollHeight)).toBe(before);
-    // Во «Обсуждении» низ отдан полю ввода: «Выбрать» и «Отклонить» живут на вкладке «Предложение».
-    await expect(page.getByRole("dialog").getByRole("button", { name: "Отклонить" })).toHaveCount(0);
-    // Только в открытой шторке: та же реплика стоит строкой в ящике на странице под ней.
+    // В чате низ отдан полю ввода: «Выбрать» и «Не подходит» живут на вкладке «Предложения».
     const sheet = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
+    await expect(sheet.getByRole("button", { name: "Не подходит" })).toHaveCount(0);
     const bubble = sheet.getByText("Отлично, приложили предложение", { exact: false });
     const b = (await bubble.boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
@@ -96,16 +101,23 @@ test.describe("phone", () => {
     await api.scenario("specialist", "specialist", scenario);
     await page.routeWebSocket("**/api/support/ws", () => {});
     await page.goto("/expert/procurement/41");
-    await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
-      .getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" }).click();
+    await openChat(page);
     await page.waitForTimeout(600);
     const dialog = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
     const input = page.getByRole("textbox", { name: /Сообщение для/ });
     await expect(input).toHaveAttribute("placeholder", "Сообщение");
-    // Без клавиатуры шторка во весь экран: верх у безопасной зоны (здесь 0 + зазор 8px).
+    // Переписка — шторка во весь экран: от самого верха до низа, без зазора.
     const full = (await dialog.boundingBox())!;
-    expect(full.y).toBeLessThanOrEqual(12);
-    expect(full.y + full.height).toBeGreaterThan(830);
+    expect(full.y).toBe(0);
+    expect(full.y + full.height).toBeGreaterThan(840);
+    // Над перепиской только «назад», компания и закрытие: ни текста заявки с правкой, ни
+    // меню, ни категории, ни вкладок.
+    await expect(dialog.getByRole("button", { name: "Назад к заявке" })).toBeVisible();
+    await expect(dialog.getByRole("tablist")).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: /^Действия с заявкой/ })).toHaveCount(0);
+    await expect(dialog.getByText("Диваны", { exact: true })).toHaveCount(0);
+    await expect(dialog.getByText(new RegExp(`^${SOFAS}`))).toHaveCount(0);
+    await page.screenshot({ path: "test-results/chat-fullscreen.png" });
 
     // Клавиатуру не открывает ни один движок. Замер читает только visualViewport, поэтому
     // клавиатура здесь — он сам: ниже на её высоту (336 — как на iPhone 15) и, как делает
@@ -138,8 +150,7 @@ test.describe("phone", () => {
     await api.scenario("specialist", "specialist", scenario);
     await page.routeWebSocket("**/api/support/ws", () => {});
     await page.goto("/expert/procurement/41");
-    await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
-      .getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" }).click();
+    await openChat(page);
     await page.waitForTimeout(600);
     const sheet = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
     const send = sheet.getByRole("button", { name: "Отправить сообщение" });
@@ -168,12 +179,11 @@ test.describe("phone", () => {
     await api.scenario("specialist", "specialist", scenario);
     await page.routeWebSocket("**/api/support/ws", () => {});
     await page.goto("/expert/procurement/41");
-    await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
-      .getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" }).click();
+    await openChat(page);
     await page.waitForTimeout(600);
     const sheet = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
     const input = page.getByRole("textbox", { name: /Сообщение для/ });
-    const subtitle = sheet.getByText("Два дивана в светлой ткани для гостиной");
+    const subtitle = sheet.locator("header").getByText(/в предложении$/);
     await expect(subtitle).toBeVisible();
 
     // Касание поля: шторка встаёт над будущей клавиатурой ДО фокуса, иначе iOS сдвигала бы
@@ -198,7 +208,6 @@ test.describe("phone", () => {
     });
     await expect(page.locator("html.kb-open")).toHaveCount(1);
     await expect(subtitle).toBeHidden();
-    await expect(sheet.getByRole("tablist")).toBeHidden();
     const typing = (await input.boundingBox())!;
     expect(typing.y + typing.height).toBeLessThanOrEqual(844 - 336);
     await page.screenshot({ path: "test-results/chat-keyboard-compact.png" });
@@ -212,6 +221,31 @@ test.describe("phone", () => {
     });
     await expect(page.locator("html.kb-open")).toHaveCount(0);
     await expect(subtitle).toBeVisible();
+  });
+});
+
+test.describe("phone back", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("back slides the chat away and returns to the offers", async ({ expertPage: page, api }) => {
+    await api.scenario("specialist", "specialist", scenario);
+    await page.routeWebSocket("**/api/support/ws", () => {});
+    await page.goto("/expert/procurement/41");
+    await page.getByRole("button", { name: new RegExp(`^${SOFAS}`) }).click();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: "test-results/chat-step1-request.png" });
+    await page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })
+      .getByRole("button", { name: /^Чат с Северная мебельная мастерская/ }).click();
+    // Середина выезда: переписка поднимается снизу во всю высоту поверх заявки.
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: "test-results/chat-step2-sliding.png" });
+    const chat = page.getByRole("dialog", { name: "Северная мебельная мастерская" });
+    await expect(chat.getByRole("textbox", { name: /Сообщение для/ })).toBeVisible();
+    await chat.getByRole("button", { name: "Назад к заявке" }).click();
+    await expect(chat).toBeHidden();
+    // Под перепиской ждала заявка на той же вкладке, откуда открыли чат.
+    const request = page.getByRole("dialog", { name: "Заявка" });
+    await expect(request.getByRole("tab", { name: /Предложения/ })).toHaveAttribute("aria-selected", "true");
+    await expect(request.getByRole("article").filter({ hasText: "Северная мебельная мастерская" })).toBeVisible();
   });
 });
 

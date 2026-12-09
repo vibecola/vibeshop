@@ -752,6 +752,30 @@ html:has(.cabinet-root) {
 }
 
 /*
+ * Комплектация: появление разобранных заявок и вспышка только что добавленных строк
+ * (AddRequestResult.dc.html). Длительности из шкалы; «меньше движения» гасит правило выше.
+ */
+.proc-rise {
+  animation: proc-rise var(--duration-slow) var(--ease-settle) backwards;
+}
+.proc-new {
+  animation:
+    proc-rise var(--duration-slow) var(--ease-settle) backwards,
+    proc-flash calc(var(--duration-drift) * 5) var(--ease-settle) var(--duration-slow) backwards;
+}
+@keyframes proc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes proc-flash {
+  from {
+    background-color: #e3ecff;
+  }
+}
+
+/*
  * Нижняя панель кабинета: «жидкое стекло» без библиотеки.
  *
  * Оформление к `components/cabinet/BottomNav.tsx`. Лежит здесь, а не в

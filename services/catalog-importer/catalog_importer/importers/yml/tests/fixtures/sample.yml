@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-06-17 10:00">
+  <shop>
+    <name>ПК-Тепло</name>
+    <company>ООО ПК-Тепло</company>
+    <url>https://pk-teplo.ru</url>
+    <platform>Tilda</platform>
+    <currencies>
+      <currency id="RUR" rate="1"/>
+    </currencies>
+    <categories>
+      <category id="1">Отопление</category>
+      <category id="2" parentId="1">Полотенцесушители</category>
+    </categories>
+    <offers>
+      <offer id="100" available="true">
+        <name>ДР Сунержа Богема 500x600</name>
+        <vendorCode>00-0220-6040</vendorCode>
+        <price>15000</price>
+        <oldprice>18000</oldprice>
+        <count>5</count>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <vendor>Сунержа</vendor>
+        <picture>https://pk-teplo.ru/img/100-1.jpg</picture>
+        <picture>https://pk-teplo.ru/img/100-2.jpg</picture>
+        <description>Полотенцесушитель водяной.&lt;br /&gt;Гарантия 10 лет.</description>
+        <country_of_origin>Россия</country_of_origin>
+        <dimensions>500/600/120</dimensions>
+        <param name="Цвет">Хром</param>
+        <param name="Материал">Нержавеющая сталь</param>
+        <param name="Подключение"></param>
+      </offer>
+      <offer id="200">
+        <name>Кран шаровой 1/2"</name>
+        <price>500</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <vendor>Valtec</vendor>
+        <picture>https://pk-teplo.ru/img/200-1.jpg</picture>
+        <description>Кран шаровой латунный.</description>
+      </offer>
+      <offer id="300">
+        <price>700</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <vendor>Valtec</vendor>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>

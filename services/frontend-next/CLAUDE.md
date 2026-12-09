@@ -570,8 +570,8 @@ Material Symbols, генератор отклоняет по имени — сп
 ### CSP и кэш
 
 CSP включён в Report-Only на всех HTML-документах, но написан так, чтобы стать
-запрещающим: скрипт только со `'self'` и `stats.<domain>`, `fetch` только на
-`'self'`, `search.`, `stats.` и `errors.<domain>`. `'unsafe-inline'` в
+запрещающим: скрипт только со `'self'` и `stats.erablaga.ru`, `fetch` только на
+`'self'`, `search.`, `stats.` и `errors.erablaga.ru`. `'unsafe-inline'` в
 `script-src` — не разрешение добавлять инлайновые скрипты, а долг: каждый новый
 удлиняет работу по снятию.
 

@@ -52,14 +52,29 @@ _SELLER_PRODUCTS_SQL = """
         WHERE vp.is_published AND vp.deleted_at IS NULL AND vpg.deleted_at IS NULL
 """
 
+# Направления компании (миграция 236), подходящие заявке r: категория тега направления лежит
+# в поддереве категории заявки или среди её предков. Направление «Освещение» видит заявку
+# на бра, а «Бра» — заявку на освещение вообще, так же как товар в подкатегории.
+# Нужны `tree` и `up` из _SELLER_CATEGORY_CTE.
+_DIRECTION_MATCH_SQL = """
+        FROM mydb.company_directions d
+        JOIN mydb.company_direction_tags dc ON dc.direction_id = d.id
+        WHERE mydb.live_category_id(dc.category_id) IN (SELECT id FROM tree UNION SELECT id FROM up)
+"""
+
 # Продаёт ли компания {company} для заявки r: проверка одной пары «заявка × компания».
+# Продаёт — это товар в каталоге или направление из описания компании.
 REQUEST_SELLER_SQL = f"""
     (mydb.live_category_id(r.category_id) IS NOT NULL
     AND EXISTS (
         {_SELLER_CATEGORY_CTE}
         SELECT 1
         {_SELLER_PRODUCTS_SQL}
-          AND vpg.company_id = {{company}}))
+          AND vpg.company_id = {{company}}
+        UNION ALL
+        SELECT 1
+        {_DIRECTION_MATCH_SQL}
+          AND d.company_id = {{company}}))
 """
 
 # Все компании, которые продают для заявки r, одним набором. Дерево категорий обходится
@@ -76,7 +91,27 @@ _REQUEST_SELLERS_LATERAL_SQL = f"""
           AND EXISTS (
               SELECT 1 FROM mydb.products vp
               WHERE vp.group_id = vpg.id AND vp.is_published AND vp.deleted_at IS NULL)
+        UNION
+        SELECT d.company_id
+        {_DIRECTION_MATCH_SQL}
+          AND mydb.live_category_id(r.category_id) IS NOT NULL
     ) seller
+"""
+
+# Почему заявка r у компании {company}: сколько её товаров подходит заявке и первое
+# подходящее направление. Каталог главнее: «у вас 5 трековых систем» убедительнее слов.
+_MATCH_REASON_LATERAL_SQL = f"""
+    LEFT JOIN LATERAL (
+        {_SELLER_CATEGORY_CTE}
+        SELECT
+            (SELECT COUNT(*)::int
+             {_SELLER_PRODUCTS_SQL}
+               AND vpg.company_id = {{company}}) AS catalog_products,
+            (SELECT d.title
+             {_DIRECTION_MATCH_SQL}
+               AND d.company_id = {{company}}
+             ORDER BY d.sort_order, d.id LIMIT 1) AS direction_title
+    ) why ON true
 """
 
 # Закрытая заявка остаётся в истории ответившей компании, пока её каталог подходит.
@@ -1188,11 +1223,14 @@ class ProcurementRepository:
                    {_COMPANY_UNREAD_MESSAGES_SQL}::int AS unread_messages_count,
                    (SELECT COUNT(*) FROM mydb.procurement_offers po
                     WHERE po.request_id = r.id
-                      AND po.status NOT IN ('withdrawn'))::int AS offers_count
+                      AND po.status NOT IN ('withdrawn'))::int AS offers_count,
+                   why.catalog_products AS match_catalog_products,
+                   why.direction_title AS match_direction_title
             {REQUEST_FROM_SQL}
             LEFT JOIN mydb.categories cat ON cat.id = mydb.live_category_id(r.category_id)
             LEFT JOIN mydb.cities ci ON ci.id = pp.city_id
             LEFT JOIN mydb.procurement_offers o ON o.request_id = r.id AND o.company_id = $1
+            {_MATCH_REASON_LATERAL_SQL.format(company="$1")}
             LEFT JOIN LATERAL (
                 SELECT m.created_at, m.text FROM mydb.procurement_request_messages m
                 WHERE m.request_id = r.id AND m.company_id = $1 ORDER BY m.id DESC LIMIT 1
@@ -1369,11 +1407,14 @@ class ProcurementRepository:
                    {_UNREAD_FOR_COMPANY_SQL} AS is_unread,
                    (SELECT v.viewed_at FROM mydb.procurement_request_views v
                     WHERE v.request_id = r.id AND v.company_id = $1) AS my_viewed_at,
-                   COALESCE(r.content_updated_at, r.created_at) AS content_at
+                   COALESCE(r.content_updated_at, r.created_at) AS content_at,
+                   why.catalog_products AS match_catalog_products,
+                   why.direction_title AS match_direction_title
             {REQUEST_FROM_SQL}
             LEFT JOIN mydb.categories cat ON cat.id = mydb.live_category_id(r.category_id)
             LEFT JOIN mydb.cities ci ON ci.id = pp.city_id
             LEFT JOIN mydb.procurement_offers o ON o.request_id = r.id AND o.company_id = $1
+            {_MATCH_REASON_LATERAL_SQL.format(company="$1")}
             WHERE r.id = $2 AND ({VISIBLE_TO_COMPANY_SQL.format(company="$1")})
             """,
             company_id,
@@ -1722,6 +1763,23 @@ class ProcurementRepository:
             JOIN mydb.users u ON u.id = c.user_id
             WHERE p.is_published AND p.deleted_at IS NULL AND pg.deleted_at IS NULL
               AND pg.category_id IS NOT NULL
+              AND {_C_READY} AND u.deleted_at IS NULL
+              AND {company_sql_filter("c.id")}
+            """
+        )
+        return [dict(r) for r in rows]
+
+    async def list_direction_sellers(self, conn: asyncpg.Connection | None = None) -> list[dict]:
+        """Пары категория × компания из тегов направлений (миграция 236), с живыми id и теми же
+        условиями на компанию, что в формуле видимости."""
+        rows = await (conn or self.pool).fetch(
+            f"""
+            SELECT DISTINCT mydb.live_category_id(t.category_id) AS category_id, d.company_id
+            FROM mydb.company_directions d
+            JOIN mydb.company_direction_tags t ON t.direction_id = d.id
+            JOIN mydb.companies c ON c.id = d.company_id
+            JOIN mydb.users u ON u.id = c.user_id
+            WHERE mydb.live_category_id(t.category_id) IS NOT NULL
               AND {_C_READY} AND u.deleted_at IS NULL
               AND {company_sql_filter("c.id")}
             """

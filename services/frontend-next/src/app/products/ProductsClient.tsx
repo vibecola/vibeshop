@@ -28,6 +28,8 @@ import { FiltersDrawer } from "./FiltersDrawer";
 import { ProductCard } from "./ProductCard";
 import { BottomSheet } from "@/components/cabinet/BottomSheet";
 import { HiddenNotice } from "@/components/cabinet/HiddenNotice";
+import { setCompanyPublished } from "@/lib/company-profile";
+import { ProfilePublishBar, type PublishBarState } from "./ProfilePublishBar";
 import { StickyListBar } from "@/components/cabinet/StickyListBar";
 import { PageColumn } from "@/components/cabinet/PageColumn";
 import { Pagination } from "@/components/cabinet/Pagination";
@@ -180,7 +182,22 @@ export function ProductsClient({
   // Сменилась страница или фильтр при уже показанной сетке: она остаётся на
   // месте и приглушается, а не мигает скелетоном.
   const [pageLoading, setPageLoading] = useState(false);
-  const shelfBlocked = hiddenReasons.length > 0;
+  /*
+   * Скрытый профиль кабинет публикует прямо отсюда (строка статуса, вариант А
+   * в Products.dc.html). Админке своя строка не нужна: у неё есть профиль
+   * компании, а ссылка из `HiddenNotice` ведёт туда.
+   */
+  const ownProfileBar = !scopeProp && hiddenReasons.includes("company_hidden");
+  const [publishBar, setPublishBar] = useState<PublishBarState>("hidden");
+  const [publishBusy, setPublishBusy] = useState(false);
+  const [returnedCount, setReturnedCount] = useState<number | null>(null);
+  const profileLive = ownProfileBar && publishBar !== "hidden";
+  const liveReasons = useMemo(
+    () => (profileLive ? hiddenReasons.filter((reason) => reason !== "company_hidden") : hiddenReasons),
+    [profileLive, hiddenReasons],
+  );
+  const noticeReasons = ownProfileBar ? liveReasons.filter((reason) => reason !== "company_hidden") : liveReasons;
+  const shelfBlocked = liveReasons.length > 0;
 
   /**
    * Массовые действия: выбрать плитки и разом опубликовать, снять с витрины
@@ -444,6 +461,26 @@ export function ProductsClient({
     [selection.selected, toast, stopSelecting, runSearch, query],
   );
 
+  async function toggleProfile(publish: boolean) {
+    if (publishBusy) return;
+    setPublishBusy(true);
+    // Сколько вернётся на витрину: опубликованные товары, которых сейчас не видно.
+    // Причины у товара бывают и свои, поэтому число берётся, только когда
+    // других причин у компании нет.
+    const returned = publish && hiddenReasons.length === 1 ? statusCounts?.hidden ?? null : null;
+    try {
+      await setCompanyPublished(publish);
+      setReturnedCount(returned);
+      setPublishBar(publish ? "published" : "hidden");
+      // Документы товаров пересобираются в фоне: перечитать сразу значит увидеть прежнее.
+      setTimeout(() => runSearch(query), 1200);
+    } catch (failure) {
+      toast((failure as Error).message, "error");
+    } finally {
+      setPublishBusy(false);
+    }
+  }
+
   const bulkPublish = (publish: boolean) =>
     runBulk(publish ? "Опубликовано" : "Снято с витрины", (id) =>
       updateProduct(id, { is_published: publish }),
@@ -485,8 +522,8 @@ export function ProductsClient({
   // и компания не знала, что этих товаров в каталоге нет.
   const statusTabs: [StatusFilter, string, number | null][] = [
     ["all", "Все", statusCounts?.all ?? null],
-    ["published", "На витрине", statusCounts?.published ?? null],
-    ["hidden", "Не видны", statusCounts?.hidden ?? null],
+    ["published", "В каталоге", statusCounts?.published ?? null],
+    ["hidden", "Скрытые", statusCounts?.hidden ?? null],
     ["disabled", "Черновики", statusCounts?.draft ?? null],
     ["uncategorized", "Ждут категории", statusCounts?.uncategorized ?? null],
   ];
@@ -540,9 +577,20 @@ export function ProductsClient({
             </div>
           </div>
 
+          {ownProfileBar ? (
+            <ProfilePublishBar
+              state={publishBar}
+              busy={publishBusy}
+              returned={returnedCount}
+              onPublish={() => void toggleProfile(true)}
+              onUndo={() => void toggleProfile(false)}
+              onDismiss={() => setPublishBar("dismissed")}
+            />
+          ) : null}
+
           <HiddenNotice
             title={hiddenTitle}
-            items={hiddenReasons.map((reason) => ({
+            items={noticeReasons.map((reason) => ({
               reason,
               href: reason === "company_unverified" ? undefined : scope.profileHref,
             }))}
@@ -669,7 +717,9 @@ export function ProductsClient({
               {/* Порядков четыре: по дате в обе стороны и по цене в обе.
                   Своё меню, а не системный select: так же, как у остальных
                   списков кабинета. */}
-              <div className={view === "grid" ? "w-[168px] shrink-0" : "ml-auto w-[168px] shrink-0"}>
+              {/* На узком телефоне «Фильтры», «Выбрать» и порядок втроём шире
+                  экрана: порядок ужимается, а не торчит за край. */}
+              <div className={`${view === "grid" ? "" : "ml-auto "}min-w-0 max-w-[168px] flex-1 md:w-[168px] md:flex-none`}>
                 <FormSelect
                   value={query.sort}
                   options={SORT_OPTIONS}

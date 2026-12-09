@@ -1,0 +1,12 @@
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+/var/imports/
+
+# Local env & dev secrets (см. .env.example)
+.env
+
+# Windows/Cygwin crash dumps
+*.stackdump

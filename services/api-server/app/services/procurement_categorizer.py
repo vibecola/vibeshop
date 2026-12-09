@@ -124,25 +124,41 @@ def build_catalog(rows: list[Mapping]) -> tuple[str, frozenset[int]]:
 
 
 def build_category_options(
-    rows: list[Mapping], sellers: list[Mapping], links: list[Mapping] = ()
+    rows: list[Mapping],
+    sellers: list[Mapping],
+    links: list[Mapping] = (),
+    direction_sellers: list[Mapping] = (),
 ) -> list[CategoryOption]:
     """Список для выбора категории: компания считается и в своей категории, и во всех предках,
     потому что формула видимости смотрит поддерево. Предки считаются по всем категориям,
     в том числе неподтверждённым, как и там.
 
     Связь «на заказ» (`links`) повторяет формулу: компания с товаром в источнике видит позиции
-    цели, её предков и потомков — там её и считаем.
+    цели, её предков и потомков — там её и считаем. Направление компании (`direction_sellers`,
+    миграция 236) подбирает так же: категорию тега, её предков и потомков.
     """
     by_id = {r["id"]: r for r in rows}
     companies: dict[int, set[int]] = {}
     for seller in sellers:
         for node in _chain(by_id, seller["category_id"]):
             companies.setdefault(node["id"], set()).add(seller["company_id"])
+    children: dict[int, list[int]] = {}
+    for r in rows:
+        if r["parent_id"] is not None:
+            children.setdefault(r["parent_id"], []).append(r["id"])
+
+    def reach(category_id: int) -> set[int]:
+        found = {node["id"] for node in _chain(by_id, category_id)}
+        stack = [category_id]
+        while stack:
+            node_id = stack.pop()
+            for child in children.get(node_id, ()):
+                if child not in found:
+                    found.add(child)
+                    stack.append(child)
+        return found
+
     if links:
-        children: dict[int, list[int]] = {}
-        for r in rows:
-            if r["parent_id"] is not None:
-                children.setdefault(r["parent_id"], []).append(r["id"])
         by_category: dict[int, set[int]] = {}
         for seller in sellers:
             by_category.setdefault(seller["category_id"], set()).add(seller["company_id"])
@@ -150,16 +166,13 @@ def build_category_options(
             makers = by_category.get(link["source_category_id"])
             if not makers or link["target_category_id"] not in by_id:
                 continue
-            reach = {node["id"] for node in _chain(by_id, link["target_category_id"])}
-            stack = [link["target_category_id"]]
-            while stack:
-                node_id = stack.pop()
-                for child in children.get(node_id, ()):
-                    if child not in reach:
-                        reach.add(child)
-                        stack.append(child)
-            for node_id in reach:
+            for node_id in reach(link["target_category_id"]):
                 companies.setdefault(node_id, set()).update(makers)
+    for pair in direction_sellers:
+        if pair["category_id"] not in by_id:
+            continue
+        for node_id in reach(pair["category_id"]):
+            companies.setdefault(node_id, set()).add(pair["company_id"])
     options = [
         CategoryOption(
             id=r["id"],
@@ -377,7 +390,12 @@ class CategoryOptionsCache(CategoryCatalogCache):
     async def _load(self, pool: asyncpg.Pool) -> list[CategoryOption]:
         rows = await CategoryRepository(pool).get_all(verified_only=False)
         repo = ProcurementRepository(pool)
-        return build_category_options(rows, await repo.list_category_sellers(), await repo.list_category_links())
+        return build_category_options(
+            rows,
+            await repo.list_category_sellers(),
+            await repo.list_category_links(),
+            await repo.list_direction_sellers(),
+        )
 
     @staticmethod
     def _usable(value: list[CategoryOption]) -> bool:

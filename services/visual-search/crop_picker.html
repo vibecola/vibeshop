@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Crop Picker — координаты для фото-поиска</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 16px; background: #f5f5f7; color: #222; }
+  h1 { font-size: 18px; }
+  .hint { color: #555; font-size: 14px; margin-bottom: 12px; }
+  #wrap { position: relative; display: inline-block; border: 1px solid #ccc; cursor: crosshair; line-height: 0; }
+  #img { display: block; max-width: 90vw; user-select: none; -webkit-user-drag: none; }
+  #overlay { position: absolute; left: 0; top: 0; }
+  .row { margin: 8px 0; }
+  button { padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  label { font-size: 14px; }
+  input.k { width: 60px; }
+  table { border-collapse: collapse; margin-top: 10px; font-size: 14px; background: #fff; }
+  th, td { border: 1px solid #ddd; padding: 4px 10px; text-align: center; }
+  code, textarea { font-family: monospace; }
+  textarea { width: 100%; max-width: 760px; height: 64px; font-size: 13px; margin-top: 4px; }
+  .muted { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Crop Picker для фото-поиска</h1>
+  <div class="hint">
+    1) Выбери фото. 2) Зажми ЛКМ и растяни рамку на предмете (фон отсечётся).
+    3) Внизу — <code>crop_x/y/w/h</code> в <b>долях 0..1</b> (как в примерке) + готовые команды.
+  </div>
+
+  <div class="row">
+    <input type="file" id="file" accept="image/*">
+    <label>k=<input class="k" id="k" type="number" min="1" max="50" value="12"></label>
+    <button id="clear">Сбросить рамку</button>
+  </div>
+
+  <div id="wrap" style="display:none;">
+    <img id="img" alt="">
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <table id="tbl" style="display:none;">
+    <thead><tr><th>crop_x</th><th>crop_y</th><th>crop_w</th><th>crop_h</th><th>размер фото</th></tr></thead>
+    <tbody><tr>
+      <td id="cx">—</td><td id="cy">—</td><td id="cw">—</td><td id="ch">—</td>
+      <td id="dim" class="muted">—</td>
+    </tr></tbody>
+  </table>
+
+  <div class="row" id="cmds" style="display:none;">
+    <div><b>cURL</b> <button id="copyCurl">Копировать</button></div>
+    <textarea id="curl" readonly></textarea>
+    <div><b>CLI</b> (scripts/search_client.py) <button id="copyCli">Копировать</button></div>
+    <textarea id="cli" readonly></textarea>
+  </div>
+
+<script>
+const fileInput = document.getElementById('file');
+const wrap = document.getElementById('wrap');
+const img = document.getElementById('img');
+const cv = document.getElementById('overlay');
+const ctx = cv.getContext('2d');
+const kInput = document.getElementById('k');
+
+let box = null;   // {x,y,w,h} в долях 0..1 исходного фото
+let drag = null;  // {x,y} в пикселях канваса (экранных)
+let fileName = 'photo.jpg';
+
+fileInput.addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  fileName = f.name || 'photo.jpg';
+  box = null;
+  img.src = URL.createObjectURL(f);
+});
+
+img.addEventListener('load', () => {
+  wrap.style.display = 'inline-block';
+  cv.width = img.clientWidth;
+  cv.height = img.clientHeight;
+  render();
+});
+
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+cv.addEventListener('mousedown', e => { drag = pos(e); });
+cv.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const p = pos(e);
+  redraw();
+  drawRect(Math.min(drag.x, p.x), Math.min(drag.y, p.y),
+           Math.abs(p.x - drag.x), Math.abs(p.y - drag.y));
+});
+window.addEventListener('mouseup', e => {
+  if (!drag) return;
+  const p = pos(e);
+  const px = Math.min(drag.x, p.x), py = Math.min(drag.y, p.y);
+  const pw = Math.abs(p.x - drag.x), ph = Math.abs(p.y - drag.y);
+  drag = null;
+  if (pw < 5 || ph < 5) { redraw(); return; }  // случайный клик
+
+  // экранные пиксели канваса -> доли 0..1 + кламп в [0,1]
+  let x = px / cv.width, y = py / cv.height;
+  let w = pw / cv.width, h = ph / cv.height;
+  if (x + w > 1) w = 1 - x;
+  if (y + h > 1) h = 1 - y;
+  box = { x: r4(x), y: r4(y), w: r4(w), h: r4(h) };
+  render();
+});
+
+document.getElementById('clear').onclick = () => { box = null; render(); };
+kInput.oninput = render;
+document.getElementById('copyCurl').onclick = () => copy('curl');
+document.getElementById('copyCli').onclick = () => copy('cli');
+
+function r4(v) { return Math.round(v * 10000) / 10000; }
+function copy(id) { const el = document.getElementById(id); el.select(); document.execCommand('copy'); }
+
+function drawRect(x, y, w, h) {
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#0a84ff';
+  ctx.strokeRect(x, y, w, h);
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (box) drawRect(box.x * cv.width, box.y * cv.height, box.w * cv.width, box.h * cv.height);
+}
+
+function render() {
+  redraw();
+  const tbl = document.getElementById('tbl');
+  const cmds = document.getElementById('cmds');
+  document.getElementById('dim').textContent = `${img.naturalWidth}×${img.naturalHeight}`;
+
+  if (!box) {
+    tbl.style.display = 'none';
+    cmds.style.display = 'none';
+    return;
+  }
+  tbl.style.display = 'table';
+  cmds.style.display = 'block';
+  document.getElementById('cx').textContent = box.x;
+  document.getElementById('cy').textContent = box.y;
+  document.getElementById('cw').textContent = box.w;
+  document.getElementById('ch').textContent = box.h;
+
+  const k = Math.max(1, Math.min(50, Number(kInput.value) || 12));
+  document.getElementById('curl').value =
+    `curl -X POST "http://127.0.0.1:8000/api/visual/search?k=${k}" \\\n` +
+    `  -F "file=@${fileName}" \\\n` +
+    `  -F "crop_x=${box.x}" -F "crop_y=${box.y}" -F "crop_w=${box.w}" -F "crop_h=${box.h}"`;
+  document.getElementById('cli').value =
+    `uv run python scripts/search_client.py ${fileName} --k ${k} ` +
+    `--crop ${box.x} ${box.y} ${box.w} ${box.h}`;
+}
+</script>
+</body>
+</html>

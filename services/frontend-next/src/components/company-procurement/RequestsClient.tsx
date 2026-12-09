@@ -28,6 +28,7 @@ import {
   type CompanyTabCounts,
 } from "@/lib/procurement-company";
 import { telHref } from "@/lib/procurement-company-logic";
+import { directionSource, loadDirections, type Direction } from "@/lib/procurement-directions";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/search-debounce";
 
 /**
@@ -304,9 +305,11 @@ export function RequestsClient() {
             Заявки от дизайнеров
           </h1>
           <p className="mt-2 text-[15px] leading-5 text-proc-muted">
-            Заявки, подходящие под категории ваших товаров и города доставки.
+            Подобраны по вашим товарам и направлениям.
           </p>
         </header>
+
+        <DirectionsBar />
 
         <div
           role="tablist"
@@ -672,6 +675,7 @@ function RequestRow({
           ) : null}
         </span>
         {meta ? <span className="truncate text-[13px] leading-[18px] text-proc-muted">{meta}</span> : null}
+        {item.match && !unreadMessages ? <MatchReason match={item.match} /> : null}
         {unreadMessages > 0 ? (
           <span className="truncate text-[13px] leading-[18px] text-proc-ink">
             {preview || (message ? "Вложение" : "Новое сообщение от дизайнера")}
@@ -704,6 +708,98 @@ function RequestRow({
         <Icon name="chevron_right" className="hidden shrink-0 text-xl text-proc-muted min-[760px]:inline-block" />
       )}
     </div>
+  );
+}
+
+/** «Ваши направления:» над вкладками (CompanyFeed.dc.html). Без направлений — приглашение их описать. */
+/** Сколько направлений видно сразу: двадцать длинных названий съели бы экран над заявками. */
+const DIRECTIONS_SHOWN = 5;
+
+function DirectionsBar() {
+  const [directions, setDirections] = useState<Direction[] | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadDirections().then(
+      (state) => { if (active) setDirections(state.directions); },
+      () => { if (active) setDirections(null); },
+    );
+    return () => { active = false; };
+  }, []);
+
+  if (directions === null) return null;
+  if (directions.length === 0) {
+    return (
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-proc-border bg-proc-card px-4 py-3.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-proc-tint text-proc-accent">
+          <Icon name="star_shine" className="text-lg" />
+        </span>
+        <p className="min-w-0 flex-1 basis-56 text-sm leading-5 text-proc-secondary">
+          <b className="block text-proc-ink">Заявки придут и без каталога</b>
+          Опишите своими словами, что вы можете предложить.
+        </p>
+        <Link prefetch={false} href="/procurement/directions" className={LINK_BUTTON}>
+          Описать направления
+        </Link>
+      </div>
+    );
+  }
+  const hidden = expanded ? 0 : Math.max(0, directions.length - DIRECTIONS_SHOWN);
+  const shown = hidden ? directions.slice(0, DIRECTIONS_SHOWN) : directions;
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-2 rounded-[14px] border border-proc-border bg-proc-card px-4 py-2.5">
+      <span className="mr-1 text-[13px] font-semibold text-proc-muted">Ваши направления:</span>
+      {shown.map((direction) => (
+        <span
+          key={direction.title}
+          title={direction.title}
+          className={`max-w-full truncate rounded-full px-[11px] py-[5px] text-[13px] sm:max-w-[260px] ${
+            directionSource(direction).tone === "catalog"
+              ? "bg-proc-success text-proc-success-ink"
+              : "bg-proc-tint text-[#183F99]"
+          }`}
+        >
+          {direction.title}
+        </span>
+      ))}
+      {hidden || directions.length > DIRECTIONS_SHOWN ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className={`inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-proc-muted hover:text-proc-ink ${FOCUS}`}
+        >
+          {hidden ? `ещё ${hidden}` : "Свернуть"}
+        </button>
+      ) : null}
+      <Link prefetch={false} href="/procurement/directions" className={`ml-auto ${LINK_BUTTON}`}>
+        Изменить
+      </Link>
+    </div>
+  );
+}
+
+function MatchReason({ match }: { match: NonNullable<CompanyRequestItem["match"]> }) {
+  const catalog = match.kind === "catalog";
+  const note = catalog
+    ? match.catalog_products
+      ? `у вас ${match.catalog_products} ${pluralWord(match.catalog_products, "товар", "товара", "товаров")} в этой категории`
+      : null
+    : match.direction
+      ? `вы указали «${match.direction}»`
+      : null;
+  return (
+    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs">
+      <span
+        className={`shrink-0 rounded-[10px] px-2 py-[3px] font-semibold ${
+          catalog ? "bg-proc-success text-proc-success-ink" : "bg-proc-tint text-[#183F99]"
+        }`}
+      >
+        {catalog ? "Из каталога" : "По описанию"}
+      </span>
+      {note ? <span className="truncate text-proc-muted">{note}</span> : null}
+    </span>
   );
 }
 

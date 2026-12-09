@@ -11,7 +11,7 @@ import { filterCategories, orderCategories } from "@/lib/procurement-logic";
 import { SearchField } from "./ui";
 
 /** Справочник спрашивается на первом открытии: шторка стоит в разметке и закрытой. */
-function useCategories(open: boolean) {
+function useCategories(open: boolean, load: () => Promise<CategoryOption[]>) {
   const [categories, setCategories] = useState<CategoryOption[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +19,7 @@ function useCategories(open: boolean) {
     if (!open || categories) return;
     let stale = false;
     setError(null);
-    loadCategories().then(
+    load().then(
       (list) => {
         if (!stale) setCategories(list);
       },
@@ -30,7 +30,7 @@ function useCategories(open: boolean) {
     return () => {
       stale = true;
     };
-  }, [open, categories]);
+  }, [open, categories, load]);
 
   return { categories, error };
 }
@@ -41,15 +41,21 @@ export function CategoryList({
   query,
   selectedId,
   disabled = false,
+  load = loadCategories,
+  showCompanies = true,
   onPick,
 }: {
   open: boolean;
   query: string;
   selectedId: number | null;
   disabled?: boolean;
+  /** Чей справочник: у компании свой маршрут, дизайнерский ей закрыт. */
+  load?: () => Promise<CategoryOption[]>;
+  /** «N компаний» нужно дизайнеру; компании это число ни о чём не говорит. */
+  showCompanies?: boolean;
   onPick: (category: CategoryOption) => void;
 }) {
-  const { categories, error } = useCategories(open);
+  const { categories, error } = useCategories(open, load);
   const shown = useMemo(
     () =>
       orderCategories(filterCategories(categories ?? [], query), selectedId),
@@ -76,7 +82,9 @@ export function CategoryList({
       disabled={disabled}
       onPick={onPick}
       renderMeta={(category) =>
-        category.companies_count > 0
+        !showCompanies
+          ? null
+          : category.companies_count > 0
           ? plural(category.companies_count, "компания", "компании", "компаний")
           : "нет компаний"
       }
@@ -94,6 +102,8 @@ export function CategorySheet({
   selectedId,
   subtitle,
   busy = false,
+  load,
+  showCompanies,
   onPick,
 }: {
   open: boolean;
@@ -102,6 +112,8 @@ export function CategorySheet({
   /** Текст заявки: чью категорию выбирают. */
   subtitle?: string;
   busy?: boolean;
+  load?: () => Promise<CategoryOption[]>;
+  showCompanies?: boolean;
   onPick: (category: CategoryOption) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -147,6 +159,8 @@ export function CategorySheet({
         query={query}
         selectedId={selectedId}
         disabled={busy}
+        load={load}
+        showCompanies={showCompanies}
         onPick={onPick}
       />
       </div>

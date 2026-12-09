@@ -625,7 +625,11 @@ async def test_options_cache_lives_a_minute(monkeypatch):
     monkeypatch.setattr(
         m,
         "ProcurementRepository",
-        lambda pool: MagicMock(list_category_sellers=sellers, list_category_links=links),
+        lambda pool: MagicMock(
+            list_category_sellers=sellers,
+            list_category_links=links,
+            list_direction_sellers=AsyncMock(return_value=[]),
+        ),
     )
     now = [100.0]
     monkeypatch.setattr(m.time, "monotonic", lambda: now[0])

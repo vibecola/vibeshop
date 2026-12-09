@@ -367,3 +367,17 @@ export function formFrom(company: CompanyProfile, uid: () => string): ProfileFor
     })),
   };
 }
+
+/**
+ * Показать или скрыть профиль компании прямо со списка товаров. Тот же
+ * `PATCH /companies/me`, что у формы профиля: сервер сам пересобирает документы
+ * товаров, потому что их видимость зависит от публикации компании.
+ */
+export async function setCompanyPublished(published: boolean): Promise<void> {
+  const response = await apiFetch(companyBase("me"), { method: "PATCH", body: { is_published: published } });
+  if (!response || !response.ok) {
+    throw new Error(
+      await errorFrom(response, published ? "Не удалось опубликовать профиль" : "Не удалось скрыть профиль"),
+    );
+  }
+}

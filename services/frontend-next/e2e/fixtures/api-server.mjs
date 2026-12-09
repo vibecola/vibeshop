@@ -20,6 +20,7 @@ import * as activity from "./routes/activity.mjs";
 import * as adminOrders from "./routes/admin-orders.mjs";
 import * as analytics from "./routes/analytics.mjs";
 import * as catalogImport from "./routes/catalog-import.mjs";
+import * as directions from "./routes/directions.mjs";
 import * as orders from "./routes/orders.mjs";
 import * as procurement from "./routes/procurement.mjs";
 import * as procurementDesigner from "./routes/procurement-designer.mjs";
@@ -37,7 +38,7 @@ import { applyScenario, createState } from "./state.mjs";
  * стоять после всего, что знает свой адрес целиком.
  */
 const ROUTES = [
-  session, procurement, procurementDesigner, tours, activity, adminOrders,
+  directions, session, procurement, procurementDesigner, tours, activity, adminOrders,
   analytics, publicEntities, orders, catalogImport, support,
 ];
 

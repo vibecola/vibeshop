@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package notifications.v1;
+
+option go_package = "buildshop/notifications/gen/notificationsv1;notificationsv1";
+
+service Notifications {
+  rpc GetPreference(Account) returns (Preference);
+  rpc SetPreference(SetPreferenceRequest) returns (Preference);
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (Preference);
+  rpc UpsertDevice(UpsertDeviceRequest) returns (Empty);
+  rpc RemoveDevice(RemoveDeviceRequest) returns (Empty);
+  rpc RemoveAccount(Account) returns (Empty);
+  rpc GetAudience(Empty) returns (Audience);
+  rpc ListCampaigns(Empty) returns (CampaignList);
+  rpc GetCampaign(CampaignKey) returns (Campaign);
+  rpc SaveCampaign(SaveCampaignRequest) returns (Campaign);
+  rpc StartCampaign(CampaignAction) returns (Campaign);
+  rpc SendTest(SendTestRequest) returns (Empty);
+  rpc SendAccountPush(SendAccountPushRequest) returns (Campaign);
+  rpc RegisterInstallation(RegisterInstallationRequest) returns (InstallationRegistration);
+}
+
+message Empty {}
+message Account {
+  int64 account_id = 1;
+  string revoked_at = 2;
+}
+message Preference {
+  bool enabled = 1;
+  string updated_at = 2;
+  map<string, bool> categories = 3;
+}
+message SetPreferenceRequest {
+  int64 account_id = 1;
+  bool enabled = 2;
+  string updated_at = 3;
+}
+message UpdatePreferencesRequest {
+  int64 account_id = 1;
+  optional bool enabled = 2;
+  string updated_at = 3;
+  map<string, bool> categories = 4;
+}
+message UpsertDeviceRequest {
+  int64 account_id = 1;
+  string installation_id = 2;
+  string platform = 3;
+  string environment = 4;
+  string token = 5;
+  bool os_allowed = 6;
+  string registered_at = 7;
+  int64 login_generation = 8;
+}
+message RemoveDeviceRequest {
+  int64 account_id = 1;
+  string installation_id = 2;
+  string revoked_at = 3;
+}
+message Audience {
+  int32 enabled_accounts = 1;
+  int32 os_allowed_accounts = 2;
+  int32 reachable_accounts = 3;
+  int32 guest_allowed_installations = 4;
+  int32 guest_reachable_installations = 5;
+  int32 reachable_devices = 6;
+}
+message CampaignKey { int64 id = 1; }
+message CampaignAction {
+  int64 id = 1;
+  int64 admin_id = 2;
+}
+message CampaignList { repeated Campaign campaigns = 1; }
+message Campaign {
+  int64 id = 1;
+  string title = 2;
+  string body = 3;
+  string deep_link = 4;
+  string expires_at = 5;
+  string created_at = 6;
+  string started_at = 7;
+  string status = 8;
+  int32 accepted = 9;
+  int32 pending = 10;
+  int32 skipped = 11;
+  int32 failed = 12;
+  int64 target_account_id = 13;
+}
+message SaveCampaignRequest {
+  int64 id = 1;
+  int64 admin_id = 2;
+  string title = 3;
+  string body = 4;
+  string deep_link = 5;
+  string expires_at = 6;
+}
+message SendTestRequest {
+  int64 id = 1;
+  int64 admin_id = 2;
+  int64 account_id = 3;
+}
+message SendAccountPushRequest {
+  int64 admin_id = 1;
+  int64 account_id = 2;
+  string request_id = 3;
+  string title = 4;
+  string body = 5;
+  string deep_link = 6;
+  string category_id = 7;
+}
+message RegisterInstallationRequest {
+  int64 account_id = 1;
+  string session_device_id = 2;
+  string platform = 3;
+  optional string environment = 4;
+  optional string token = 5;
+  optional bool os_allowed = 6;
+  string registered_at = 7;
+  int64 login_generation = 8;
+  optional bool consent = 9;
+  string installation_token = 10;
+  string registration_key = 11;
+}
+message InstallationRegistration {
+  string installation_token = 1;
+}

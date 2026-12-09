@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <units>
+    <unit><id>0</id><descript>-</descript><name>Нет обозначения</name></unit>
+    <unit><id>6</id><descript>м</descript><name>Метр</name></unit>
+    <unit><id>113</id><descript>м3</descript><name>Кубический метр</name></unit>
+    <unit><id>166</id><descript>кг</descript><name>Килограмм</name></unit>
+    <unit><id>796</id><descript>шт</descript><name>Штука</name></unit>
+    <unit><id>839</id><descript>компл</descript><name>Комплект</name></unit>
+  </units>
+</data>

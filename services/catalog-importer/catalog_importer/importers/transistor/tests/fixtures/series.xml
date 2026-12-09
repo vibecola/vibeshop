@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <series>
+    <serie><id>ROOT</id><marking>all_series</marking><name>Все серии</name><parent>ROOT</parent><enclosure>1</enclosure><description>Стартовый корневой элемент серий</description></serie>
+    <serie><id>AAA1</id><marking>ARV DRP</marking><name>ARV-DRP</name><parent>ROOT</parent><enclosure>0</enclosure><description>Блоки питания на DIN-рейку</description></serie>
+    <serie><id>BBB2</id><marking>CSP X420</marking><name>CSP X420</name><parent>ROOT</parent><enclosure>0</enclosure><description>Узкие ленты сплошного свечения</description></serie>
+  </series>
+</data>

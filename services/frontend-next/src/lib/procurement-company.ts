@@ -54,6 +54,16 @@ export type CompanyRequestItem = {
   last_activity_at?: string | null;
   last_message_preview?: string | null;
   needs_attention?: boolean;
+  /** Почему заявка у компании: товары в каталоге или направление из описания. */
+  match?: RequestMatch | null;
+};
+
+export type RequestMatch = {
+  kind: "catalog" | "direction";
+  /** Опубликованные товары компании в категории заявки (для `catalog`). */
+  catalog_products: number | null;
+  /** Название направления, по тегу которого пришла заявка (для `direction`). */
+  direction: string | null;
 };
 
 export type CompanyRequestList = {

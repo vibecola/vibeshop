@@ -34,6 +34,7 @@ from app.models.procurement import (
     ProcurementMessageResponse,
     ProjectFileResponse,
     RequestContact,
+    RequestMatch,
     RequestSpecialist,
     RequestStatus,
     UploadedFileResponse,
@@ -68,6 +69,17 @@ def _public_offer_status(status: str | None) -> str | None:
     return "sent" if status == OfferStatus.REJECTED else status
 
 
+def _match(row: dict) -> RequestMatch | None:
+    """Почему заявка у компании. Каталог главнее направления; ни того ни другого — заявка
+    держится в ленте только своим предложением (закрытая или после смены категории)."""
+    products = int(row.get("match_catalog_products") or 0)
+    if products > 0:
+        return RequestMatch(kind="catalog", catalog_products=products)
+    if row.get("match_direction_title"):
+        return RequestMatch(kind="direction", direction=row["match_direction_title"])
+    return None
+
+
 def _list_item_fields(row: dict) -> dict:
     offer_status = _public_offer_status(row.get("my_offer_status"))
     return {
@@ -94,6 +106,7 @@ def _list_item_fields(row: dict) -> dict:
         "is_unread": bool(row.get("is_unread")),
         "unread_messages_count": int(row.get("unread_messages_count") or 0),
         "offers_count": int(row.get("offers_count") or 0),
+        "match": _match(row),
     }
 
 

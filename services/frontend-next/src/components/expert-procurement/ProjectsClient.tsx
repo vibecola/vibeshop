@@ -8,7 +8,7 @@ import { PageColumn } from "@/components/cabinet/PageColumn";
 import { Pagination } from "@/components/cabinet/Pagination";
 import { tablistKeyDown } from "@/components/cabinet/tablist";
 import { Icon } from "@/components/icons";
-import { plural, pluralWord } from "@/lib/format";
+import { num, plural, pluralWord } from "@/lib/format";
 import {
   loadProjects,
   PROJECTS_PAGE_SIZE,
@@ -146,7 +146,7 @@ export function ProjectsClient({
           </h1>
           {!firstEntry && (
             <p className="mt-1.5 text-sm text-[#4B5563]">
-              Ваши проекты и предложения компаний по ним
+              Опишите, что нужно: нейросеть разделит запрос на заявки и отправит их подходящим компаниям
             </p>
           )}
         </div>
@@ -201,7 +201,7 @@ export function ProjectsClient({
             value={text}
             onChange={setText}
             label="Поиск по проектам"
-            placeholder="Поиск по проектам или товарам…"
+            placeholder="Поиск по проектам и товарам"
             className="md:w-80"
           />
         </div>
@@ -256,7 +256,7 @@ export function ProjectsClient({
         <>
           <div
             aria-busy={dim}
-            className={`grid gap-4 lg:grid-cols-2 transition-opacity duration-fast ease-out ${
+            className={`grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))] transition-opacity duration-fast ease-out ${
               dim ? "opacity-60" : ""
             }`}
           >
@@ -276,142 +276,211 @@ export function ProjectsClient({
   );
 }
 
+/** Сколько дней до срока проекта; `null` — срока нет. Срок — дата без времени, считаем по дням. */
+export function daysLeft(deadline: string | null, now: Date = new Date()): number | null {
+  if (!deadline) return null;
+  const [year, month, day] = deadline.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const end = Date.UTC(year, month - 1, day);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((end - today) / 86_400_000);
+}
+
+/** Срок ближе этого числа дней подсвечивается: пора выбирать. */
+const URGENT_DAYS = 14;
+
+/**
+ * Карточка проекта: что требует внимания, три цифры, охват заявок и следующий шаг.
+ * Вся карточка нажимается (ссылка-кнопка растянута на неё), строки внимания — свои ссылки.
+ */
 function ProjectRow({ project }: { project: ProjectListItem }) {
   const open = project.status === "active";
+  const href = `/expert/procurement/${project.id}`;
   const total = project.requests_count;
   const covered = project.requests_with_offers_count ?? 0;
   const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
-  const unreadMessages = project.unread_messages_count ?? 0;
-  const fresh = project.new_offers_count > 0 || unreadMessages > 0;
-  // Строки заявок с настоящим состоянием каждой. Старый ответ сервера без сводки — просто тексты.
-  const rows =
-    project.request_summaries ??
-    project.request_previews.map((text) => ({ text, offers_count: 0, selected: false }));
+  const unread = project.unread_messages_count ?? 0;
+  const fresh = project.new_offers_count;
+  const attention = (fresh > 0 ? 1 : 0) + (unread > 0 ? 1 : 0);
+  const left = open ? daysLeft(project.deadline) : null;
 
-  // Полоса — следующий шаг, как в макете: что сделать с проектом прямо сейчас.
-  let bannerTone = "bg-[#F1F3F6] text-[#374151]";
-  let dotTone = "bg-[#8A94A3]";
-  let bannerText = project.companies_count
-    ? `Ждём предложений · заявки получили ${plural(project.companies_count, "компания", "компании", "компаний")}`
-    : "Ждём предложений";
-  if (project.new_offers_count > 0) {
-    bannerTone = "bg-[#0B63E5] text-white";
-    dotTone = "bg-white";
-    bannerText = `${plural(project.new_offers_count, "новое предложение", "новых предложения", "новых предложений")}: посмотрите`;
-  } else if (!open || (total > 0 && project.selected_count >= total)) {
-    bannerTone = "bg-[#E1F5E6] text-[#14602F]";
-    dotTone = "bg-[#22A04B]";
-    bannerText =
-      project.selected_count > 0 ? `Подбор завершён · выбрано ${project.selected_count}` : "Подбор завершён";
-  } else if (project.offers_count > 0) {
-    bannerTone = "bg-[#EAF2FE] text-[#0B4FB8]";
-    dotTone = "bg-[#0B63E5]";
-    bannerText = `${plural(project.offers_count, "предложение", "предложения", "предложений")}: выберите подходящие`;
-  }
+  const chips = project.request_previews.slice(0, 3);
+  const moreChips = Math.max(0, total - chips.length);
 
   const meta = [
     project.city_name,
-    project.deadline ? `к ${deadlineLabel(project.deadline, new Date().getFullYear())}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+    project.deadline ? `до ${deadlineLabel(project.deadline, new Date().getFullYear())}` : null,
+  ].filter(Boolean);
 
-  return (
+  const freshRow = (
     <Link
       prefetch={false}
-      href={`/expert/procurement/${project.id}`}
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-[22px] border bg-white transition-[translate,border-color,box-shadow] duration-fast ease-out hover:-translate-y-0.5 hover:border-[#C7DAF7] hover:shadow-[0_16px_36px_rgba(16,24,40,0.08)] ${
-        fresh ? "border-[#9FC3F7] shadow-[0_0_0_1px_#9FC3F7]" : "border-[#E4E7EC]"
+      href={href}
+      className="relative z-10 flex items-center gap-2.5 bg-[#EAF2FE] px-3 py-2.5 text-sm text-[#0B3F94] transition-colors md:hover:bg-[#DCEAFE]"
+    >
+      <span className="size-2 shrink-0 rounded-full bg-[#0B63E5]" />
+      <span className="min-w-0 flex-1">
+        <b className="font-semibold">
+          {plural(fresh, "новое предложение", "новых предложения", "новых предложений")}
+        </b>{" "}
+        {pluralWord(fresh, "ждёт", "ждут", "ждут")} решения
+      </span>
+      <Icon name="chevron_right" className="shrink-0 text-base" />
+    </Link>
+  );
+  const unreadRow = (
+    <Link
+      prefetch={false}
+      href={href}
+      className="relative z-10 flex items-center gap-2.5 bg-[#FFF3E6] px-3 py-2.5 text-sm text-[#8A3A08] transition-colors md:hover:bg-[#FFE9D2]"
+    >
+      <span className="size-2 shrink-0 rounded-full bg-[#E06A12]" />
+      <span className="min-w-0 flex-1">
+        <b className="font-semibold">
+          {plural(unread, "новое сообщение", "новых сообщения", "новых сообщений")}
+        </b>{" "}
+        от компаний: нужно ответить
+      </span>
+      <Icon name="chevron_right" className="shrink-0 text-base" />
+    </Link>
+  );
+
+  let cta = "Открыть проект";
+  if (fresh > 0) cta = "Смотреть предложения";
+  else if (unread > 0) cta = "Ответить на сообщения";
+
+  return (
+    <article
+      className={`group relative flex min-w-0 flex-col gap-4 rounded-2xl border bg-white p-5 transition-[border-color,box-shadow] duration-fast ease-out md:hover:shadow-[0_12px_32px_rgba(16,24,40,0.08)] ${
+        attention > 0 ? "border-[#C7DAF7]" : "border-[#E6E8EE]"
       }`}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:px-[22px] sm:pb-[18px] sm:pt-[22px]">
-        <div className="flex min-w-0 items-start gap-3.5">
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h2 className="[overflow-wrap:anywhere] text-[18px] font-bold leading-snug text-[#14171F] transition-colors group-hover:text-[#0B63E5] sm:text-xl">
-              {project.title}
-            </h2>
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#4B5563]">
-              {!open ? <ProcPill tone="gray">Завершён</ProcPill> : null}
-              {meta}
-            </span>
-          </div>
-
-          {unreadMessages > 0 ? (
-            <span
-              aria-label={plural(unreadMessages, "новое сообщение", "новых сообщения", "новых сообщений")}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-[#EAF2FE] px-2.5 text-[13px] font-bold tabular-nums text-[#0B4FB8]"
-            >
-              <Icon name="chat" className="text-[15px]" />
-              {unreadMessages}
-            </span>
-          ) : project.cover_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.cover_url}
-              alt=""
-              loading="lazy"
-              className="size-14 shrink-0 rounded-[14px] bg-gray-50 object-cover sm:size-16"
-            />
+      <div className="min-w-0">
+        <h2 className="[overflow-wrap:anywhere] text-lg font-semibold leading-snug text-[#141821]">
+          {project.title}
+        </h2>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#5E6577]">
+          {!open ? <ProcPill tone="gray">Завершён</ProcPill> : null}
+          {meta.join(" · ")}
+          {left !== null && left >= 0 && left <= URGENT_DAYS ? (
+            <>
+              {meta.length ? " · " : null}
+              <span className="font-semibold text-[#B4460C]">
+                {left === 0 ? "срок сегодня" : `осталось ${plural(left, "день", "дня", "дней")}`}
+              </span>
+            </>
           ) : null}
-        </div>
-
-        <div
-          className={`flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 text-[13px] font-bold sm:text-sm ${bannerTone}`}
-        >
-          <span className={`size-2 shrink-0 rounded-full ${dotTone}`} />
-          <span className="min-w-0 flex-1 truncate">{bannerText}</span>
-          <Icon name="chevron_right" className="shrink-0 text-lg opacity-80" />
-        </div>
-
-        {rows.length > 0 && (
-          <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0 text-[13px] sm:text-sm">
-            {rows.map((row, index) => (
-              <li key={index} className="flex min-w-0 items-center justify-between gap-2.5">
-                <span className="min-w-0 flex-1 truncate text-[#1F2937]">{row.text}</span>
-                <span
-                  className={`shrink-0 rounded-[7px] px-2 py-0.5 text-xs font-semibold ${
-                    row.selected
-                      ? "bg-[#E1F5E6] text-[#14602F]"
-                      : row.offers_count > 0
-                        ? "bg-[#EAF2FE] text-[#0B4FB8]"
-                        : "bg-[#F1F3F6] text-[#4B5563]"
-                  }`}
-                >
-                  {row.selected
-                    ? "Выбрано"
-                    : row.offers_count > 0
-                      ? plural(row.offers_count, "предложение", "предложения", "предложений")
-                      : "Пока без предложений"}
-                </span>
-              </li>
-            ))}
-            {total > rows.length ? (
-              <li className="text-xs text-[#6B7280]">
-                и ещё {plural(total - rows.length, "заявка", "заявки", "заявок")}
-              </li>
-            ) : null}
-          </ul>
-        )}
+          {left !== null && left < 0 ? (
+            <>
+              {meta.length ? " · " : null}
+              <span className="font-semibold text-[#B42318]">срок прошёл</span>
+            </>
+          ) : null}
+        </p>
       </div>
 
-      <div className="mt-auto flex flex-col gap-2.5 border-t border-[#EDF0F3] bg-[#F7F9FC] px-4 py-3 sm:px-[22px] sm:py-3.5">
-        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-[#4B5563]">
+      {attention === 2 ? (
+        <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#E6E8EE]">
+          <div className="bg-[#FAFBFC] px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5E6577]">
+            Требует внимания · {attention}
+          </div>
+          {freshRow}
+          <div className="border-t border-white">{unreadRow}</div>
+        </div>
+      ) : attention === 1 ? (
+        <div className="overflow-hidden rounded-[10px]">{fresh > 0 ? freshRow : unreadRow}</div>
+      ) : !open ? (
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-[#E1F5E6] px-3 py-2.5 text-sm text-[#14602F]">
+          <Icon name="check_circle" className="shrink-0 text-base" />
           <span>
-            {covered} из {plural(total, "заявки", "заявок", "заявок")} с предложениями
-          </span>
-          <span>
-            <strong className="text-[#14171F]">{project.offers_count}</strong>{" "}
-            {pluralWord(project.offers_count, "предложение", "предложения", "предложений")} ·{" "}
-            <strong className="text-[#14171F]">{project.selected_count}</strong> выбрано
+            Подбор завершён
+            {project.selected_count > 0 ? ` · выбрано ${project.selected_count}` : ""}
           </span>
         </div>
-        <div aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E9F1]">
+      ) : (
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-[#F4F5F8] px-3 py-2.5 text-sm text-[#3A4050]">
+          <Icon name="schedule" className="shrink-0 text-base text-[#5E6577]" />
+          <span className="min-w-0">
+            {project.offers_count > 0 ? "Выберите подходящие предложения" : "Ждём предложений"}
+            {project.companies_count ? (
+              <>
+                {" "}· заявки получили{" "}
+                <b className="font-semibold">
+                  {plural(project.companies_count, "компания", "компании", "компаний")}
+                </b>
+              </>
+            ) : null}
+          </span>
+        </div>
+      )}
+
+      <dl className="m-0 grid grid-cols-3 gap-2">
+        <Stat value={project.offers_count} label={pluralWord(project.offers_count, "предложение", "предложения", "предложений")} />
+        <Stat
+          value={project.companies_count}
+          label={pluralWord(project.companies_count ?? 0, "компания", "компании", "компаний")}
+        />
+        <Stat value={project.selected_count} label="выбрано" />
+      </dl>
+
+      <div>
+        <div className="mb-1.5 flex justify-between gap-2 text-xs text-[#5E6577]">
+          <span>Заявки с предложениями</span>
+          <span className="font-semibold tabular-nums text-[#141821]">
+            {covered} из {total}
+          </span>
+        </div>
+        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
           <div
             className="h-full rounded-full bg-[#0B63E5] transition-[width] duration-base ease-out"
             style={{ width: `${pct}%` }}
           />
         </div>
       </div>
-    </Link>
+
+      {chips.length > 0 ? (
+        <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+          {chips.map((text, index) => (
+            <li
+              key={index}
+              className="max-w-full truncate rounded-full bg-[#F1F3F6] px-2.5 py-1 text-xs text-[#3A4050]"
+            >
+              {text}
+            </li>
+          ))}
+          {moreChips > 0 ? (
+            <li className="rounded-full bg-[#F1F3F6] px-2.5 py-1 text-xs text-[#5E6577]">
+              +{moreChips}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+
+      {/* Растянутая ссылка: вся карточка ведёт в проект, но вложенных ссылок в ссылке нет. */}
+      <Link
+        prefetch={false}
+        href={href}
+        aria-label={`${cta}: ${project.title}`}
+        className={`mt-auto flex h-11 items-center justify-center rounded-[10px] text-sm font-semibold transition-colors duration-fast ease-out after:absolute after:inset-0 after:rounded-2xl after:content-[''] ${
+          fresh > 0
+            ? "bg-[#0B63E5] text-white md:hover:bg-[#0851BE]"
+            : "border border-[#D5D9E2] bg-white text-[#141821] md:group-hover:bg-[#F4F5F8]"
+        }`}
+      >
+        {cta}
+      </Link>
+    </article>
+  );
+}
+
+/** Цифра карточки; ноль бледнее, `null` («не посчитано») — прочерк, а не ноль. */
+function Stat({ value, label }: { value: number | null; label: string }) {
+  return (
+    <div className="flex min-w-0 flex-col-reverse">
+      <dt className="truncate text-xs text-[#5E6577]">{label}</dt>
+      <dd className={`m-0 text-xl font-bold tabular-nums ${value ? "text-[#141821]" : "text-[#8A90A0]"}`}>
+        {num(value)}
+      </dd>
+    </div>
   );
 }

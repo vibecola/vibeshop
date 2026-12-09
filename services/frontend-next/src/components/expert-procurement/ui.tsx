@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PageColumn } from "@/components/cabinet/PageColumn";
 import { FIELD } from "@/components/cabinet/sections";
@@ -413,3 +413,87 @@ export function FileThumb({
     </figure>
   );
 }
+
+/** Маленькое меню строки: две редкие команды не стоят двух кнопок в каждой строке. */
+export function RowMenu({
+  label,
+  disabled,
+  items,
+}: {
+  label: string;
+  disabled: boolean;
+  items: {
+    label: string;
+    hint?: string;
+    danger?: boolean;
+    onClick: () => void;
+  }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: MouseEvent | TouchEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const esc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("touchstart", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("touchstart", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        disabled={disabled}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex size-11 items-center justify-center rounded-[12px] border border-[#E4E7EC] bg-white text-[#374151] transition-colors disabled:opacity-50 pointer-fine:size-10 md:hover:bg-[#F7F9FC] md:hover:text-[#14171F]"
+      >
+        <Icon name="more_horiz" className="text-xl" />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-1.5 w-60 max-w-[80vw] overflow-hidden rounded-[14px] border border-[#E4E7EC] bg-white p-1.5 shadow-[0_16px_40px_rgba(16,24,40,0.16)]"
+        >
+          {items.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                item.onClick();
+              }}
+              className={`flex min-h-11 w-full flex-col justify-center rounded-[10px] px-3 py-2 text-left text-sm font-bold transition-colors ${
+                item.danger
+                  ? "text-[#B42318] md:hover:bg-[#FDECEB]"
+                  : "text-[#14171F] md:hover:bg-[#F1F3F6]"
+              }`}
+            >
+              {item.label}
+              {item.hint ? (
+                <span className="text-xs font-normal text-[#4B5563]">
+                  {item.hint}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

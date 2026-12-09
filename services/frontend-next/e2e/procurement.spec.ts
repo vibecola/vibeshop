@@ -17,6 +17,7 @@ const scenario = { procurement: true, toursSeen: "procurement-expert-2026-11" };
 const example = "Два дивана";
 const sofas = "Два дивана в светлой ткани для гостиной";
 const project = "Квартира на Петровском острове";
+const LAMP = "Красный торшер с направленным светом";
 const photo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360"><path fill="#e5dfd3" d="M0 0h540v360H0z"/><path fill="#d6c7b5" d="M0 248h540v112H0z"/><rect x="38" y="48" width="215" height="136" rx="6" fill="#f0ebe2"/><path fill="#b8a281" d="M98 274h336v17H98z"/><rect x="107" y="159" width="317" height="114" rx="24" fill="#68756a"/><rect x="122" y="180" width="136" height="65" rx="16" fill="#84958a"/><rect x="272" y="180" width="136" height="65" rx="16" fill="#84958a"/><rect x="91" y="209" width="351" height="66" rx="16" fill="#75877b"/><rect x="153" y="199" width="58" height="57" rx="10" fill="#e5d9bc" transform="rotate(-12 182 227)"/><rect x="345" y="196" width="58" height="57" rx="10" fill="#b7c0ad" transform="rotate(12 374 224)"/></svg>';
 
 async function fixtures(page: Page) {
@@ -89,8 +90,9 @@ for (const size of sizes) {
       await api.scenario("specialist", "specialist", scenario);
       await page.reload();
       await expect(page.getByRole("link", { name: new RegExp(project) })).toBeVisible();
-      // Под карточкой понятными словами, а не «Охват»: сколько заявок уже с предложениями.
-      await expect(page.getByText(/из \d+ заяв\S+ с предложениями/).first()).toBeVisible();
+      // Понятными словами, а не «Охват»: сколько заявок уже с предложениями.
+      await expect(page.getByText("Заявки с предложениями").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: `Смотреть предложения: ${project}` })).toBeVisible();
       await noOverflow(page);
       await capture(page, "projects-open");
       await page.getByRole("tab", { name: "Архив" }).click();
@@ -239,33 +241,39 @@ for (const size of sizes) {
     test("Предложения можно выбрать независимо, отклонить и вернуть", async ({ expertPage: page, api }) => {
       await api.scenario("specialist", "specialist", scenario);
       const failures = await fixtures(page);
+      const phone = size.width < 768;
+      // Строка заявки открывает её в панели справа, а на телефоне — шторкой.
+      const openRequest = (text: string) => page.getByRole("button", { name: new RegExp(`^${text}`) }).click();
 
       await page.goto("/expert/procurement/43");
+      await openRequest(LAMP);
       const noOffers = page.getByText("Предложений пока нет");
       await expect(noOffers).toBeVisible();
       await capture(page, "detail-no-offers", noOffers);
 
       await page.goto("/expert/procurement/42");
+      await openRequest(sofas);
       await expect(page.getByRole("button", { name: "Выбрать", exact: true })).toHaveCount(1);
       await capture(page, "detail-one-offer");
 
       await page.goto("/expert/procurement/41");
+      // Шапка говорит, что требует внимания: новые предложения и сообщения компаний.
+      await expect(page.getByRole("button", { name: "3 новых предложения", exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Требуют внимания" })).toBeVisible();
+      await openRequest(sofas);
       await expect(page.getByRole("button", { name: "Выбрать", exact: true })).toHaveCount(3);
       await noOverflow(page);
       await capture(page, "detail-offers");
       if (size.touch) {
         await touchTarget(page.getByRole("button", { name: "Выбрать", exact: true }).first());
-        await touchTarget(page.getByRole("button", { name: /Название проекта: .* Изменить/ }));
-        await touchTarget(page.getByRole("tab", { name: "По компаниям" }));
+        await touchTarget(page.getByRole("tab", { name: /Чаты/ }));
       }
       const offer = (company: string) => page.getByRole("article").filter({ hasText: company });
       await offer("Северная мебельная мастерская").getByRole("button", { name: "Выбрать", exact: true }).click();
       await offer("Forma").getByRole("button", { name: "Выбрать", exact: true }).click();
       await expect(page.getByRole("button", { name: "Снять выбор", exact: true })).toHaveCount(2);
-      const selected = page.getByText("Выбрано: Северная мебельная мастерская, Forma");
-      await expect(selected).toBeVisible();
+      await expect(page.getByText("Компания увидит ваш телефон")).toHaveCount(2);
       await capture(page, "detail-two-selected");
-      await capture(page, "detail-selection-summary", selected);
       await offer("Дом и ткань").getByRole("button", { name: "Не подходит", exact: true }).click();
       await expect(offer("Дом и ткань").getByText("Отклонено")).toBeVisible();
       await capture(page, "detail-rejected", offer("Дом и ткань").getByText("Отклонено"));
@@ -273,36 +281,71 @@ for (const size of sizes) {
       await offer("Forma").getByRole("button", { name: "Снять выбор", exact: true }).click();
       await expect(page.getByRole("button", { name: "Снять выбор", exact: true })).toHaveCount(1);
 
-      // Проверяем работу чата (вкладка «Обсуждение») и вопроса компании до предложения
-      await expect(page.getByText(/Ателье Диванов спрашивает перед отправкой предложения/)).toBeVisible();
-      await offer("Северная мебельная мастерская").getByRole("button", { name: "Обсуждение с Северная мебельная мастерская" }).click();
-      await expect(page.getByRole("tab", { name: /Обсуждение/ })).toHaveAttribute("aria-selected", "true");
+      // Вкладка «Чаты»: компании, писавшие по заявке, и та, что спросила до предложения.
+      await page.getByRole("tab", { name: /Чаты/ }).click();
+      await expect(page.getByRole("button", { name: /^Ателье Диванов/ })).toBeVisible();
+      await capture(page, "detail-chat-list");
+      await page.getByRole("tab", { name: /Предложения/ }).click();
+      await offer("Северная мебельная мастерская").getByRole("button", { name: /^Чат с Северная мебельная мастерская/ }).click();
+      await expect(page.getByRole("tab", { name: /Чаты/ })).toHaveAttribute("aria-selected", "true");
       await expect(page.getByText(/Подскажите, нужна ли раскладная секция/).first()).toBeVisible();
       const chatInput = page.getByRole("textbox", { name: "Сообщение для Северная мебельная мастерская" });
       await chatInput.fill("Пришлите фото ткани при дневном свете");
       await page.getByRole("button", { name: "Отправить сообщение" }).click();
-      // Ровно сама реплика: в ящике «Сообщения компаний» она же стоит строкой «Вы: …».
       await expect(page.getByText("Пришлите фото ткани при дневном свете", { exact: true })).toBeVisible();
       await capture(page, "detail-chat-panel");
-      if (size.width < 768) {
+      await page.getByRole("button", { name: "Назад к списку чатов" }).click();
+      await expect(page.getByRole("button", { name: /^Северная мебельная мастерская.*Вы: Пришлите фото/ })).toBeVisible();
+      if (phone) {
         await page.getByRole("dialog").getByRole("button", { name: "Закрыть" }).click();
       } else {
-        await page.getByRole("button", { name: "Закрыть панель предложения" }).click();
+        await page.getByRole("button", { name: "Закрыть заявку в панели" }).click();
       }
 
-      await page.getByRole("tab", { name: "По компаниям" }).click();
-      await expect(page.getByRole("heading", { name: "Forma", exact: true })).toBeVisible();
+      // Параметры проекта — одной формой в шторке.
+      await page.getByRole("button", { name: "Параметры проекта" }).click();
+      const params = page.getByRole("dialog", { name: "Параметры проекта" });
+      await expect(params.getByRole("textbox", { name: "Название" })).toHaveValue(project);
+      await expect(params.getByRole("textbox", { name: "Телефон" })).toHaveValue("+7 999 123-45-67");
+      await capture(page, "detail-params");
+      await params.getByRole("button", { name: "Отмена" }).click();
+      await expect(params).toBeHidden();
       await noOverflow(page);
-      await capture(page, "detail-by-company");
 
       await page.getByRole("button", { name: "Завершить подбор", exact: true }).click();
       await page.getByRole("dialog").getByRole("button", { name: "Завершить подбор", exact: true }).click();
       await expect(page.getByText("Завершён", { exact: true })).toBeVisible();
+      await openRequest(sofas);
       await expect(page.getByRole("button", { name: "Выбрать", exact: true })).toHaveCount(0);
       await capture(page, "detail-completed");
+      if (phone) await page.getByRole("dialog").getByRole("button", { name: "Закрыть" }).click();
       await page.getByRole("button", { name: "Возобновить подбор" }).click();
       await expect(page.getByText("Открыт", { exact: true })).toBeVisible();
+      await openRequest(sofas);
       await expect(page.getByRole("button", { name: "Выбрать", exact: true })).toHaveCount(2);
+      expect(failures).toEqual([]);
+    });
+
+    test("Новая заявка: текст, разбор, создание", async ({ expertPage: page, api }) => {
+      await api.scenario("specialist", "specialist", scenario);
+      const failures = await fixtures(page);
+      await page.goto("/expert/procurement/41");
+      await page.getByRole("button", { name: "Добавить заявку" }).click();
+      const source = page.getByRole("textbox", { name: "Что ещё нужно" });
+      await expect(source).toBeFocused();
+      await source.fill(sofas);
+      await capture(page, "add-request-input");
+      await page.getByRole("button", { name: "Разобрать на заявки" }).click();
+      await expect(page.getByText("Получилось 2 заявки.")).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Заявка 1", exact: true })).toHaveValue("Угловой диван");
+      await expect(page.getByRole("textbox", { name: "Заявка 2", exact: true })).toHaveValue("Отдельный прямой диван");
+      await noOverflow(page);
+      await capture(page, "add-request-result");
+      await page.getByRole("button", { name: "Создать 2 заявки" }).click();
+      const added = page.getByRole("region", { name: "Только что добавлены" });
+      await expect(added.getByRole("button", { name: /^Угловой диван/ })).toBeVisible();
+      await expect(added.getByRole("button", { name: /^Отдельный прямой диван/ })).toBeVisible();
+      await capture(page, "add-request-done", added);
       expect(failures).toEqual([]);
     });
   });
@@ -312,15 +355,17 @@ test("Отклонённое предложение остаётся в исто
   await api.scenario("specialist", "specialist", scenario);
   const failures = await fixtures(page);
   await page.goto("/expert/procurement/42");
+  await page.getByRole("button", { name: new RegExp(`^${sofas}`) }).click();
   const offers = page.getByRole("article").filter({ hasText: "Северная мебельная мастерская" });
   await offers.getByRole("button", { name: "Не подходит", exact: true }).click();
   await expect(offers.getByText("Отклонено", { exact: true })).toBeVisible();
 
-  // «Удалить проект» стоит рядом с «Завершить подбор», а не прячется в меню «⋯».
+  // «Завершить подбор» в шапке, редкое «Удалить проект» — в меню «⋯» рядом.
   await expect(page.getByRole("button", { name: "Завершить подбор" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Удалить проект" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Управление проектом" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Ещё действия с проектом" }).click();
+  await expect(page.getByRole("menu").getByRole("menuitem", { name: "Удалить проект" })).toBeVisible();
   await capture(page, "project-header-actions");
+  await page.keyboard.press("Escape");
 
   const actions = page.getByRole("button", { name: `Действия с заявкой: ${sofas}` });
   await actions.click();
@@ -339,10 +384,9 @@ test("Отклонённое предложение остаётся в исто
   const split = page.getByRole("dialog", { name: "Разделить заявку" });
   await expect(split.getByRole("textbox", { name: "Заявка 1" })).toHaveValue("Угловой диван");
   await split.getByRole("button", { name: "Применить" }).click();
-  const requests = page.getByRole("region", { name: /Заявки и предложения/ });
-  await expect(requests.getByRole("button", { name: "Текст заявки: Угловой диван. Изменить" })).toBeVisible();
-  await expect(requests.getByText("Разделена", { exact: true })).toBeVisible();
-  await expect(offers.getByText("История заявки", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Угловой диван/ })).toBeVisible();
+  const closed = page.getByRole("region", { name: "Закрытые" });
+  await expect(closed.getByText("Разделена", { exact: true })).toBeVisible();
   await expect(offers.getByText("Отклонено", { exact: true })).toBeVisible();
   expect(failures).toEqual([]);
 });

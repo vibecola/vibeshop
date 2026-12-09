@@ -34,6 +34,13 @@ type Props = {
   title: string;
   /** Строка под заголовком. */
   subtitle?: string;
+  /**
+   * Кнопка «назад» слева от заголовка: шаг внутри шторки (из переписки к списку), а не
+   * закрытие. Своя шапка внутри тела на телефоне — вторая строка над содержимым.
+   */
+  onBack?: () => void;
+  /** Подпись кнопки «назад» для экранного диктора. */
+  backLabel?: string;
   /** Закрывать ли вообще. По умолчанию да. */
   dismissible?: boolean;
   /**
@@ -91,6 +98,13 @@ type Props = {
    * короткая форма во весь экран и прыгающая над клавиатурой хуже, чем есть.
    */
   followKeyboard?: boolean;
+  /**
+   * Только вместе с `followKeyboard`: экран, а не шторка с формой. Выезжает снизу целиком,
+   * не проявляясь (полупрозрачный, он показывал бы шторку под собой сквозь сообщения), и
+   * название в шапке в одну строку. Ручка и скругления остаются: по ним видно, что экран
+   * выехал поверх и его можно смахнуть вниз. Для открытой переписки.
+   */
+  fullScreen?: boolean;
   children: React.ReactNode;
 };
 
@@ -118,6 +132,8 @@ export function BottomSheet({
   onClose,
   title,
   subtitle,
+  onBack,
+  backLabel = "Назад",
   dismissible = true,
   wide = false,
   toolbar,
@@ -125,6 +141,7 @@ export function BottomSheet({
   floating,
   underNav = false,
   followKeyboard = false,
+  fullScreen = false,
   children,
 }: Props) {
   useKeyboardInset(open && followKeyboard);
@@ -215,7 +232,11 @@ export function BottomSheet({
         } ${
           open
             ? "translate-y-0 opacity-100 md:-translate-y-1/2"
-            : "pointer-events-none translate-y-full opacity-0 md:-translate-y-[46%]"
+            : fullScreen && followKeyboard
+              ? // Экран не проявляется, а едет снизу целиком: полупрозрачный, он показывал бы
+                // шторку под собой сквозь сообщения.
+                "pointer-events-none translate-y-full md:-translate-y-[46%] md:opacity-0"
+              : "pointer-events-none translate-y-full opacity-0 md:-translate-y-[46%]"
         }`}
       >
         {/* Тянут за ручку и шапку: ниже прокручивается содержимое, и делить
@@ -241,10 +262,24 @@ export function BottomSheet({
               followKeyboard ? "[.kb-open_&]:items-center [.kb-open_&]:py-1.5" : ""
             }`}
           >
-            <div className="min-w-0">
+            {onBack ? (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label={backLabel}
+                className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-text transition-colors hover:bg-gray-100 pointer-coarse:size-11"
+              >
+                <Icon name="arrow_back" className="text-[22px]" />
+              </button>
+            ) : null}
+            <div className="min-w-0 flex-1">
               <h2
                 className={`text-[17px] font-bold leading-tight text-neutral-text md:text-lg ${
-                  followKeyboard ? "[.kb-open_&]:truncate" : ""
+                  fullScreen && followKeyboard
+                    ? "truncate"
+                    : followKeyboard
+                      ? "[.kb-open_&]:truncate"
+                      : ""
                 }`}
               >
                 {title}

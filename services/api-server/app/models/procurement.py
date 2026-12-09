@@ -601,6 +601,14 @@ class RequestSpecialist(BaseModel):
     avatar_url: str | None = None
 
 
+class RequestMatch(BaseModel):
+    """Почему заявка в ленте компании: по товарам каталога или по направлению из описания (236)."""
+
+    kind: Literal["catalog", "direction"]
+    catalog_products: int | None = None
+    direction: str | None = None
+
+
 class CompanyRequestListItem(BaseModel):
     designer_name: str | None = None
     designer_avatar_url: str | None = None
@@ -630,6 +638,7 @@ class CompanyRequestListItem(BaseModel):
     unread_messages_count: int = 0
     # Сколько компаний уже откликнулось на эту заявку.
     offers_count: int = 0
+    match: RequestMatch | None = None
 
 
 class CompanyRequestListResponse(BaseModel):

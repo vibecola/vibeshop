@@ -6,10 +6,19 @@ import asyncpg
 from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile, status
 
 from app.database import get_db_pool
+from app.models.company_directions import (
+    DirectionsParseRequest,
+    DirectionsParseResponse,
+    DirectionsPreview,
+    DirectionsPreviewRequest,
+    DirectionsResponse,
+    DirectionsSave,
+)
 from app.models.procurement import (
     MAX_DB_ID,
     THREAD_PAGE_DEFAULT,
     THREAD_PAGE_MAX,
+    CategoryOption,
     CompanyCategory,
     CompanyContact,
     CompanyContactInput,
@@ -29,6 +38,7 @@ from app.models.procurement import (
     UploadedFileResponse,
 )
 from app.repositories.procurement import ProcurementRepository
+from app.services.company_directions import CompanyDirectionsService
 from app.services.procurement_company import ProcurementCompanyService
 from app.services.procurement_contacts import ProcurementContactsService
 from app.services.procurement_notifications import build_notifier
@@ -200,6 +210,61 @@ async def delete_contact(
 ):
     await service.delete(current_user, contact_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def get_directions_service(pool: asyncpg.Pool = Depends(get_db_pool)) -> CompanyDirectionsService:
+    return CompanyDirectionsService(pool)
+
+
+DirectionsDep = Annotated[CompanyDirectionsService, Depends(get_directions_service)]
+
+
+@router.get("/directions", response_model=DirectionsResponse)
+async def get_directions(service: DirectionsDep, current_user: dict = Depends(security.get_current_user)):
+    """Описание компании и направления, по которым ей приходят заявки. Пусто, пока не сохраняли."""
+    return await service.get(current_user)
+
+
+@router.get("/directions/categories", response_model=list[CategoryOption])
+async def direction_categories(service: DirectionsDep, current_user: dict = Depends(security.get_current_user)):
+    """Категории каталога, которые можно приписать тегу направления."""
+    return await service.categories(current_user)
+
+
+@router.post("/directions/parse", response_model=DirectionsParseResponse)
+@limiter.limit("10/minute")
+async def parse_directions(
+    request: Request,
+    body: DirectionsParseRequest,
+    service: DirectionsDep,
+    current_user: dict = Depends(security.get_current_user),
+):
+    """Нейросеть делит описание на направления и подбирает тегам категории. Ничего не сохраняет."""
+    return await service.parse(current_user, body.text)
+
+
+@router.post("/directions/preview", response_model=DirectionsPreview)
+@limiter.limit("60/minute")
+async def preview_directions(
+    request: Request,
+    body: DirectionsPreviewRequest,
+    service: DirectionsDep,
+    current_user: dict = Depends(security.get_current_user),
+):
+    """Счёт для набора на экране: товары в каталоге и сколько открытых заявок подойдёт."""
+    return await service.preview(current_user, body.directions)
+
+
+@router.put("/directions", response_model=DirectionsResponse)
+@limiter.limit("30/minute")
+async def save_directions(
+    request: Request,
+    body: DirectionsSave,
+    service: DirectionsDep,
+    current_user: dict = Depends(security.get_current_user),
+):
+    """Набор пишется целиком: то, что компания видит на экране."""
+    return await service.save(current_user, body)
 
 
 @router.get("/categories/mine", response_model=list[CompanyCategory])

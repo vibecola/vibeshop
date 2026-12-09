@@ -87,6 +87,10 @@ function listItem(request, offer) {
     files_count: 0,
     outcome: offer?.status === "accepted" ? "won" : null,
     is_unread: !offer,
+    // Почему заявка у компании: «Бра» пришли по направлению из описания, люстры — по каталогу.
+    match: request.category_id === 3
+      ? { kind: "direction", catalog_products: null, direction: "Освещение" }
+      : { kind: "catalog", catalog_products: 5, direction: null },
   };
 }
 

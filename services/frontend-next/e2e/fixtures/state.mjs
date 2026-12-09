@@ -42,7 +42,7 @@ export function createState() {
     /** Стоит ли `deleted_at` у пользователя: тогда путь один, на /account-disabled. */
     deleted: false,
 
-    /** Карточка компании: "full" | "no-name" | "missing" | "unavailable". */
+    /** Карточка компании: "full" | "hidden" | "no-name" | "missing" | "unavailable". */
     companyProfile: "full",
 
     /** Карточка специалиста: "full" | "master" | "no-name" | "missing" | "unavailable". */
@@ -196,6 +196,8 @@ export function knownScenario(name) {
 export function companyFor(state) {
   if (state.companyProfile === "no-name") return companyWithoutName;
   if (state.companyProfile === "missing") return null;
+  // Скрытый профиль: строка «Опубликовать профиль» над товарами.
+  if (state.companyProfile === "hidden") return { ...company, is_published: false, is_nationwide: true };
   return company;
 }
 

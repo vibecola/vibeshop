@@ -33,6 +33,8 @@ import {
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-proc-accent";
 const PRIMARY = `inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-proc-accent px-5 text-[15px] font-semibold text-white transition-[filter,scale] duration-fast hover:brightness-95 active:scale-[0.98] disabled:opacity-60 ${FOCUS}`;
 const SECONDARY = `inline-flex h-11 items-center justify-center rounded-[10px] border border-proc-border bg-proc-card px-[18px] text-[15px] font-medium text-proc-ink transition-colors duration-fast hover:bg-proc-neutral active:bg-proc-tint disabled:opacity-60 ${FOCUS}`;
+/** Сколько тегов видно в карточке сразу: двадцать тегов на двадцати карточках — бесконечная страница. */
+const TAGS_SHOWN = 8;
 /** Пауза перед пересчётом после правки: три снятых тега подряд — один запрос. */
 const PREVIEW_DELAY_MS = 400;
 
@@ -407,6 +409,15 @@ function DirectionCard({
   onAddTag: () => void;
 }) {
   const source = directionSource(direction);
+  const [allTags, setAllTags] = useState(false);
+  // Только что добавленный тег встаёт в конец: под «ещё N» его не видно бы было.
+  const tagCount = useRef(direction.tags.length);
+  useEffect(() => {
+    if (direction.tags.length > tagCount.current) setAllTags(true);
+    tagCount.current = direction.tags.length;
+  }, [direction.tags.length]);
+  const extra = allTags ? 0 : Math.max(0, direction.tags.length - TAGS_SHOWN);
+  const tags = extra ? direction.tags.slice(0, TAGS_SHOWN) : direction.tags;
   return (
     <div className="flex flex-col gap-2.5 rounded-[14px] border border-[#E1E6F2] p-4">
       <div className="flex items-start gap-2">
@@ -430,24 +441,36 @@ function DirectionCard({
         </button>
       </div>
       <ul aria-label="Теги" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-        {direction.tags.map((tag) => (
-          <li key={tag.category_id}>
+        {tags.map((tag) => (
+          <li key={tag.category_id} className="min-w-0 max-w-full">
             <span
-              title={tag.category_name !== tag.label ? `Категория: ${tag.category_name}` : undefined}
-              className="inline-flex h-[30px] items-center gap-0.5 rounded-full bg-[#F1F3F6] pl-3 text-[13px] text-proc-ink"
+              title={tag.category_name !== tag.label ? `${tag.label} · категория: ${tag.category_name}` : tag.label}
+              className="inline-flex h-[30px] max-w-full items-center gap-0.5 rounded-full bg-[#F1F3F6] pl-3 text-[13px] text-proc-ink"
             >
-              {tag.label}
+              <span className="min-w-0 truncate">{tag.label}</span>
               <button
                 type="button"
                 aria-label={`Убрать тег «${tag.label}»`}
                 onClick={() => onRemoveTag(tag.category_id)}
-                className={`relative inline-flex size-[30px] items-center justify-center rounded-full text-proc-muted after:absolute after:-inset-1.5 hover:text-proc-ink ${FOCUS}`}
+                className={`relative inline-flex size-[30px] shrink-0 items-center justify-center rounded-full text-proc-muted after:absolute after:-inset-1.5 hover:text-proc-ink ${FOCUS}`}
               >
                 <Icon name="close" className="text-sm" />
               </button>
             </span>
           </li>
         ))}
+        {extra || (allTags && direction.tags.length > TAGS_SHOWN) ? (
+          <li>
+            <button
+              type="button"
+              aria-expanded={allTags}
+              onClick={() => setAllTags((value) => !value)}
+              className={`relative inline-flex h-[30px] items-center px-1.5 text-[13px] font-semibold text-proc-muted after:absolute after:-inset-y-1.5 after:inset-x-0 hover:text-proc-ink ${FOCUS}`}
+            >
+              {extra ? `ещё ${extra}` : "Свернуть"}
+            </button>
+          </li>
+        ) : null}
         {direction.tags.length < MAX_TAGS_PER_DIRECTION ? (
           <li>
             <button

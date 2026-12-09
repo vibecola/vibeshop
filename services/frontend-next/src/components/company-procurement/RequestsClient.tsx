@@ -712,8 +712,12 @@ function RequestRow({
 }
 
 /** «Ваши направления:» над вкладками (CompanyFeed.dc.html). Без направлений — приглашение их описать. */
+/** Сколько направлений видно сразу: двадцать длинных названий съели бы экран над заявками. */
+const DIRECTIONS_SHOWN = 5;
+
 function DirectionsBar() {
   const [directions, setDirections] = useState<Direction[] | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -741,13 +745,16 @@ function DirectionsBar() {
       </div>
     );
   }
+  const hidden = expanded ? 0 : Math.max(0, directions.length - DIRECTIONS_SHOWN);
+  const shown = hidden ? directions.slice(0, DIRECTIONS_SHOWN) : directions;
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2 rounded-[14px] border border-proc-border bg-proc-card px-4 py-2.5">
       <span className="mr-1 text-[13px] font-semibold text-proc-muted">Ваши направления:</span>
-      {directions.map((direction) => (
+      {shown.map((direction) => (
         <span
           key={direction.title}
-          className={`rounded-full px-[11px] py-[5px] text-[13px] ${
+          title={direction.title}
+          className={`max-w-full truncate rounded-full px-[11px] py-[5px] text-[13px] sm:max-w-[260px] ${
             directionSource(direction).tone === "catalog"
               ? "bg-proc-success text-proc-success-ink"
               : "bg-proc-tint text-[#183F99]"
@@ -756,6 +763,16 @@ function DirectionsBar() {
           {direction.title}
         </span>
       ))}
+      {hidden || directions.length > DIRECTIONS_SHOWN ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className={`inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-proc-muted hover:text-proc-ink ${FOCUS}`}
+        >
+          {hidden ? `ещё ${hidden}` : "Свернуть"}
+        </button>
+      ) : null}
       <Link prefetch={false} href="/procurement/directions" className={`ml-auto ${LINK_BUTTON}`}>
         Изменить
       </Link>
